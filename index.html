@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLauncher — Native C++20 Minecraft Launcher</title>
+  <meta name="description" content="Lightweight native C++20 Minecraft launcher for Linux and Windows. Dear ImGui + OpenGL 3.3 Core, multi-instances, Vanilla/Fabric/Forge/NeoForge/Quilt, auto Adoptium Java 8–25, ~13 MB idle RAM, zero ads or telemetry." />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAYFBMVEUAVYv+/v4ASoPk7fIkaZd2pMCUtsw5dqFOharI2eTW4+sZYpOtx9homLd0ob0ycp2DqsRDfaRckLG+0uC70d4APXsAQn6hv9IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADa9yVYAAAAIHRSTlP///////////////////////////////8AAAAAAAAAADU49BUAAAMvSURBVHja7ZnZlqMgEIahQBBEjElP9/u/6ZjVhSIikJkzc+q/sk8n8KWoFRkjkUgkEolEIpFIJBKJRPo3BHf9rb1ZN+h20iCvf+5zVoSd1tHeWf6UMKqVLLZ4pxfqamzPtJo3f+mrjyCY5adshe3bC8clTh2GsP6QLN1/NDwu0SMEp4oAwBR/LxcaAfpqACAt35MdQoK2EsBqobh0SDCKGgCJ+3OO2GA2nfz8/tyGwQ6dKQUAyZPlsGh0pRYw6QAci0ZQRQCg+BEtD+EZmOALAEAf2p+r2QSdkcuEkAuApl/j1CT0bORMwM3Sj2W1CDC9vBda1vUhw2kGsLNTwmAl1PFAcV7UPmB9QDB/VyxwoOvqeMD2hwQmUisANCxKQsAGpX9JMLUny5J0S8NjGYGIu9iLoLmjqbPcNGgi9pV8F8QN6rjrB6Q7FMWt0PYEYmt1eNP5MJ8rIPhKMcDu+Smo5QK53/aZBNs6iNY6Bgn4bR4BjGuABlumcxejH8/ycrkMqP2GLALYpDnkd8AN8hH83+frMQEGIPLyYLPX80ktp0Cxehiez2bQEvMgUwMgSCngXtPRomq8nH7lwq4GQHD+cwX4nh3WowA55XgfoPHXVKV8M8Dj+eQbyT4FgHTdv9qb38HtefJBsczI5QAJUeCtfZ4unKxV8TSWA9AWZeIKADracP4ZgIWX7xZWrByWAzC76wT3oxLO65ChHGBONO+q0SMHCddvWqIKAH53AF/XLHPty2oCbJtikzC7OFnRB4KxQMG+mUaoB7DNhQgBnKNWqmGB8G7ga1UTgfn4bCb2OvqMOLjtIOf71zYcDmXEAgNDm5IuZzp3vtVat/2PeDufb/4rcNn3DSP8HLsf4DI+VkV0goNekLxaIkADh2ryzj3Zu8EyDwD1w7S7ykoAR67JemCfAOgsz1qqGgBIk+XO1QCmfOcO278qwLXh3PX/EdgHARgM749BIVNyVQCG5v1XbtaQcMFUBnBDQF1BKI2/FkyMnQPXFwCyd+uYtKqNvrxsmxT5Y5P7tJkcz/56Vaz8eZTvXp1CmrLe3sLffHtMIpFIJBKJRCKRSCQSifR/6zcpqBwqfrt8HwAAAABJRU5ErkJggg==" />
+  <style>
+    :root {
+      --bg-deep: #13131d;
+      --bg-base: #181825;
+      --bg-surface: #1e1e2e;
+      --bg-panel: #242538;
+      --bg-panel-hover: #2a2c42;
+      --bg-input: #161724;
+      --border: #31334d;
+      --border-strong: #434668;
+      --text-main: #e6e9f5;
+      --text-muted: #9da4be;
+      --text-dim: #737a96;
+      --brand: #00558b;
+      --accent: #3898ff;
+      --accent-soft: rgba(56, 152, 255, 0.14);
+      --accent-border: rgba(56, 152, 255, 0.36);
+      --imgui-btn: #294a7a;
+      --imgui-btn-hover: #3662a0;
+      --imgui-btn-active: #4278c4;
+      --green: #3dd68c;
+      --green-soft: rgba(61, 214, 140, 0.12);
+      --green-border: rgba(61, 214, 140, 0.32);
+      --amber: #f0b429;
+      --amber-soft: rgba(240, 180, 41, 0.12);
+      --amber-border: rgba(240, 180, 41, 0.34);
+      --red: #f26d6d;
+      --red-soft: rgba(242, 109, 109, 0.14);
+      --purple: #a78bfa;
+      --cyan: #38bdf8;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-window: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      --container: 1180px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 520px at 14% -8%, rgba(0, 85, 139, 0.24), transparent 65%),
+        radial-gradient(760px 440px at 88% 6%, rgba(56, 152, 255, 0.12), transparent 60%),
+        var(--bg-deep);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Subtle technical grid backdrop in hero */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent 72%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent 72%);
+    }
+
+    /* ================= NAVBAR ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(19, 19, 29, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.015em;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      display: block;
+      box-shadow: 0 2px 10px rgba(0, 85, 139, 0.45);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      transition: color 0.16s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--imgui-btn);
+      color: #fff;
+    }
+
+    .lang-btn:hover:not(.active) {
+      color: var(--text-main);
+    }
+
+    .btn-gh-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .btn-gh-nav:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-panel);
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b111b;
+      box-shadow: 0 6px 22px rgba(56, 152, 255, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #57a9ff;
+      box-shadow: 0 8px 26px rgba(56, 152, 255, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-panel);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      padding: 64px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.1vw, 3.15rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 18px;
+      color: #f4f6ff;
+    }
+
+    .hero h1 .hl {
+      color: var(--accent);
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: rgba(30, 30, 46, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+
+    .metric-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* ================= INTERACTIVE DEAR IMGUI MOCKUP ================= */
+    .imgui-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .os-window {
+      background: #1e1e2e;
+      border: 1px solid #3c4060;
+      border-radius: 10px;
+      box-shadow: var(--shadow-window);
+      position: relative;
+    }
+
+    .os-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #161624;
+      border-bottom: 1px solid #2b2d44;
+      border-radius: 9px 9px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .os-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .os-title-left img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+
+    .os-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .os-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #353854;
+    }
+
+    .os-dot.close { background: #5a323b; }
+
+    /* Dear ImGui authentic flat dark theme inside window */
+    .imgui-body {
+      padding: 14px;
+      background: #14141e;
+      color: #ebedf5;
+      font-size: 0.87rem;
+      position: relative;
+      border-radius: 0 0 9px 9px;
+    }
+
+    .imgui-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .imgui-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      letter-spacing: 0.01em;
+    }
+
+    .imgui-gear {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      color: #dce1f2;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .imgui-gear:hover {
+      background: var(--imgui-btn-hover);
+    }
+
+    .imgui-sep {
+      height: 1px;
+      background: #2f3148;
+      margin: 10px 0;
+    }
+
+    .imgui-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .imgui-field {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      background: #1c2d48;
+      border: 1px solid #324464;
+      color: #f1f4ff;
+      padding: 0 9px;
+      font-size: 0.86rem;
+      border-radius: 0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .imgui-field:hover {
+      background: #223757;
+      border-color: #3f5780;
+    }
+
+    .imgui-field:focus {
+      border-color: #4296fa;
+      background: #243b5e;
+    }
+
+    /* Authentic Dear ImGui BeginCombo() custom dropdown (zero native <select>) */
+    .imgui-combo {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .imgui-combo-trigger {
+      width: 100%;
+      height: 32px;
+      display: flex;
+      align-items: stretch;
+      padding: 0;
+      background: #1c2d48;
+      border: 1px solid #324464;
+      border-radius: 0;
+      color: #f1f4ff;
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+
+    .imgui-combo-trigger:hover:not(:disabled) {
+      background: #223757;
+      border-color: #426596;
+    }
+
+    .imgui-combo.open .imgui-combo-trigger,
+    .imgui-combo-trigger:focus-visible {
+      border-color: #4296fa;
+    }
+
+    .imgui-combo-trigger:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .imgui-combo-value {
+      flex: 1;
+      min-width: 0;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .imgui-combo-arrow {
+      width: 30px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #294a7a;
+      border-left: 1px solid #324464;
+      color: #e6eeff;
+      transition: background 0.1s ease;
+    }
+
+    .imgui-combo-trigger:hover:not(:disabled) .imgui-combo-arrow {
+      background: #3562a3;
+    }
+
+    .imgui-combo.open .imgui-combo-arrow {
+      background: #3d7bd9;
+      color: #fff;
+    }
+
+    .imgui-combo-arrow svg {
+      transition: transform 0.12s ease;
+    }
+
+    .imgui-combo.open .imgui-combo-arrow svg {
+      transform: rotate(180deg);
+    }
+
+    .imgui-combo-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 1px);
+      left: 0;
+      right: 0;
+      background: #141520;
+      border: 1px solid #485178;
+      border-radius: 0;
+      padding: 3px;
+      margin: 0;
+      list-style: none;
+      z-index: 60;
+      max-height: 210px;
+      overflow-y: auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      scrollbar-width: thin;
+      scrollbar-color: #3d4868 #141520;
+    }
+
+    .imgui-combo.open .imgui-combo-menu {
+      display: block;
+    }
+
+    .imgui-combo-menu::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .imgui-combo-menu::-webkit-scrollbar-track {
+      background: #141520;
+    }
+
+    .imgui-combo-menu::-webkit-scrollbar-thumb {
+      background: #3d4868;
+    }
+
+    .imgui-combo-item {
+      padding: 6px 8px;
+      cursor: pointer;
+      color: #dce2f4;
+      font-size: 0.85rem;
+      line-height: 1.25;
+      border-radius: 0;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .imgui-combo-item:hover,
+    .imgui-combo-item.focused {
+      background: #294a7a;
+      color: #fff;
+    }
+
+    .imgui-combo-item.selected {
+      background: #3d7bd9;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .imgui-label {
+      width: 84px;
+      flex-shrink: 0;
+      color: #cfd5ea;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .imgui-sq-btn {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      background: var(--imgui-btn);
+      border: 1px solid #3a6096;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.12s ease;
+    }
+
+    .imgui-sq-btn:hover:not(:disabled) {
+      background: var(--imgui-btn-hover);
+    }
+
+    .imgui-sq-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .imgui-sublabel {
+      font-size: 0.83rem;
+      color: #cfd5ea;
+      margin: 8px 0 6px;
+    }
+
+    .imgui-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      cursor: pointer;
+      font-size: 0.83rem;
+      color: #e6ebff;
+      user-select: none;
+    }
+
+    .imgui-check-row input[type="checkbox"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      background: #1c2d48;
+      border: 1px solid #324464;
+      border-radius: 0;
+      cursor: pointer;
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+
+    .imgui-check-row:hover input[type="checkbox"] {
+      background: #243b5e;
+      border-color: #426596;
+    }
+
+    .imgui-check-row input[type="checkbox"]:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2.2px solid #4296fa;
+      border-bottom: 2.2px solid #4296fa;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .imgui-check-row input[type="checkbox"]:focus-visible {
+      outline: 1px solid #4296fa;
+      outline-offset: 1px;
+    }
+
+    .imgui-hint {
+      font-size: 0.78rem;
+      color: #7c84a4;
+      margin: 6px 0 9px;
+    }
+
+    .imgui-warn {
+      font-size: 0.76rem;
+      color: var(--amber);
+      margin: -4px 0 8px;
+      display: none;
+    }
+
+    .imgui-warn.show {
+      display: block;
+    }
+
+    .imgui-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .imgui-btn-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .imgui-btn {
+      height: 32px;
+      width: 100%;
+      background: var(--imgui-btn);
+      border: 1px solid #3a6096;
+      color: #f3f6ff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.12s ease;
+    }
+
+    .imgui-btn:hover {
+      background: var(--imgui-btn-hover);
+    }
+
+    .imgui-btn:active {
+      background: var(--imgui-btn-active);
+    }
+
+    .imgui-btn.play {
+      height: 40px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      background: #2d5a96;
+      border-color: #467ec7;
+    }
+
+    .imgui-btn.play:hover {
+      background: #3a70b8;
+    }
+
+    .imgui-status {
+      font-size: 0.8rem;
+      color: #8f97b8;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 18px;
+    }
+
+    .imgui-progress-wrap {
+      display: none;
+      margin-bottom: 4px;
+    }
+
+    .imgui-progress-wrap.active {
+      display: block;
+    }
+
+    .imgui-progress-track {
+      height: 20px;
+      background: #1b2234;
+      border: 1px solid #324464;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .imgui-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #3d7bd9;
+      transition: width 0.2s linear;
+    }
+
+    .imgui-progress-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* ImGui Modal Overlay (Settings / Create / Delete) */
+    .imgui-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      border-radius: 0 0 9px 9px;
+      background: rgba(8, 9, 15, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .imgui-modal-backdrop.open {
+      display: flex;
+    }
+
+    .imgui-modal {
+      width: 100%;
+      max-width: 360px;
+      background: #171824;
+      border: 1px solid #485178;
+      padding: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    .imgui-modal h4 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .ram-radios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 8px 0 6px;
+    }
+
+    .ram-radio {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.81rem;
+      color: #e6ebff;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ram-radio input[type="radio"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #1c2d48;
+      border: 1px solid #324464;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      margin: 0;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+
+    .ram-radio:hover input[type="radio"] {
+      background: #243b5e;
+      border-color: #426596;
+    }
+
+    .ram-radio input[type="radio"]:checked::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4296fa;
+    }
+
+    .ram-radio input[type="radio"]:focus-visible {
+      outline: 1px solid #4296fa;
+      outline-offset: 1px;
+    }
+
+    .modal-err {
+      font-size: 0.77rem;
+      color: var(--red);
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    .modal-note-safe {
+      font-size: 0.78rem;
+      color: var(--green);
+      margin-top: 6px;
+    }
+
+    .modal-note-danger {
+      font-size: 0.78rem;
+      color: var(--red);
+      margin-top: 6px;
+    }
+
+    /* Live C++ Backend Readout below mockup */
+    .engine-readout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .readout-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      line-height: 1.4;
+    }
+
+    .readout-k {
+      color: var(--text-dim);
+      min-width: 96px;
+      flex-shrink: 0;
+    }
+
+    .readout-v {
+      color: #d6e2ff;
+      word-break: break-word;
+    }
+
+    .readout-v .ok { color: var(--green); }
+    .readout-v .acc { color: var(--accent); }
+    .readout-v .warn { color: var(--amber); }
+
+    /* ================= SECTIONS ================= */
+    section.block {
+      padding: 58px 0;
+      border-top: 1px solid rgba(49, 51, 77, 0.55);
+    }
+
+    .section-head {
+      max-width: 700px;
+      margin-bottom: 34px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+      color: #f4f6ff;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* ================= LOADERS GRID ================= */
+    .loaders-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .loader-card {
+      grid-column: span 2;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .loader-card:nth-child(4),
+    .loader-card:nth-child(5) {
+      grid-column: span 3;
+    }
+
+    .loader-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .loader-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .loader-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .loader-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .loader-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-blue {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+    }
+
+    .badge-neutral {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .loader-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .loader-meta {
+      padding-top: 10px;
+      border-top: 1px solid rgba(49, 51, 77, 0.7);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .loader-meta span {
+      color: #b7c2df;
+    }
+
+    /* ================= INSTANCES & FILESYSTEM ================= */
+    .instances-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .fs-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .fs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #151622;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fs-path-title {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .os-tabs {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px;
+    }
+
+    .os-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .os-tab.active {
+      background: var(--imgui-btn);
+      color: #fff;
+    }
+
+    .fs-tree {
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.75;
+      overflow-x: auto;
+      color: #c8d1ec;
+    }
+
+    .fs-tree .dir { color: #7cc4ff; font-weight: 600; }
+    .fs-tree .file { color: #e2e8f8; }
+    .fs-tree .c-shared { color: var(--accent); }
+    .fs-tree .c-iso { color: var(--green); }
+    .fs-tree .c-trash { color: var(--amber); }
+    .fs-tree .cm { color: #6c7393; }
+
+    .instance-points {
+      display: grid;
+      gap: 14px;
+    }
+
+    .point-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .point-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .point-icon.green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .point-icon.amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .point-card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #f4f6ff;
+    }
+
+    .point-card p {
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= ARCHITECTURE BENTO ================= */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .arch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .arch-file {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: rgba(56, 152, 255, 0.09);
+      border: 1px solid rgba(56, 152, 255, 0.22);
+      padding: 2px 8px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    .arch-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .arch-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .arch-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .mini-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #141522;
+      border: 1px solid var(--border);
+      color: #b7c4e6;
+    }
+
+    /* ================= DOWNLOAD & BUILD ================= */
+    .release-notice {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: linear-gradient(90deg, rgba(240, 180, 41, 0.10), rgba(56, 152, 255, 0.08));
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    .notice-icon {
+      color: var(--amber);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .release-notice h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .release-notice p {
+      font-size: 0.89rem;
+      color: #d2d7ea;
+    }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .dl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dl-os {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .dl-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .dl-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .dl-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .build-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .build-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #151622;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .build-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .build-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #fff;
+    }
+
+    .build-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .build-tab {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .build-tab.active {
+      background: var(--imgui-btn);
+      border-color: #467ec7;
+      color: #fff;
+    }
+
+    .build-code-wrap {
+      position: relative;
+      padding: 18px;
+      background: #12131d;
+    }
+
+    .build-code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: #dbe4ff;
+      overflow-x: auto;
+      white-space: pre;
+      padding-right: 76px;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--imgui-btn);
+      border-color: var(--accent);
+    }
+
+    .build-footnote {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      background: #171825;
+    }
+
+    /* ================= FOOTER ================= */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 42px;
+      background: rgba(15, 15, 24, 0.7);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1020px) {
+      .hero-grid,
+      .instances-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .loaders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .loader-card,
+      .loader-card:nth-child(4),
+      .loader-card:nth-child(5) {
+        grid-column: span 1;
+      }
+
+      .loader-card:nth-child(5) {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 40px 0 42px;
+      }
+
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .loaders-grid,
+      .arch-grid,
+      .dl-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .loader-card:nth-child(5) {
+        grid-column: span 1;
+      }
+
+      .imgui-label {
+        width: 72px;
+        font-size: 0.79rem;
+      }
+
+      .build-code {
+        padding-right: 0;
+        padding-top: 34px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-tag {
+        display: none;
+      }
+
+      .nav-actions {
+        gap: 6px;
+      }
+
+      .btn-gh-nav {
+        padding: 7px 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAYFBMVEUAVYv+/v4ASoPk7fIkaZd2pMCUtsw5dqFOharI2eTW4+sZYpOtx9homLd0ob0ycp2DqsRDfaRckLG+0uC70d4APXsAQn6hv9IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADa9yVYAAAAIHRSTlP///////////////////////////////8AAAAAAAAAADU49BUAAAMvSURBVHja7ZnZlqMgEIahQBBEjElP9/u/6ZjVhSIikJkzc+q/sk8n8KWoFRkjkUgkEolEIpFIJBKJRPo3BHf9rb1ZN+h20iCvf+5zVoSd1tHeWf6UMKqVLLZ4pxfqamzPtJo3f+mrjyCY5adshe3bC8clTh2GsP6QLN1/NDwu0SMEp4oAwBR/LxcaAfpqACAt35MdQoK2EsBqobh0SDCKGgCJ+3OO2GA2nfz8/tyGwQ6dKQUAyZPlsGh0pRYw6QAci0ZQRQCg+BEtD+EZmOALAEAf2p+r2QSdkcuEkAuApl/j1CT0bORMwM3Sj2W1CDC9vBda1vUhw2kGsLNTwmAl1PFAcV7UPmB9QDB/VyxwoOvqeMD2hwQmUisANCxKQsAGpX9JMLUny5J0S8NjGYGIu9iLoLmjqbPcNGgi9pV8F8QN6rjrB6Q7FMWt0PYEYmt1eNP5MJ8rIPhKMcDu+Smo5QK53/aZBNs6iNY6Bgn4bR4BjGuABlumcxejH8/ycrkMqP2GLALYpDnkd8AN8hH83+frMQEGIPLyYLPX80ktp0Cxehiez2bQEvMgUwMgSCngXtPRomq8nH7lwq4GQHD+cwX4nh3WowA55XgfoPHXVKV8M8Dj+eQbyT4FgHTdv9qb38HtefJBsczI5QAJUeCtfZ4unKxV8TSWA9AWZeIKADracP4ZgIWX7xZWrByWAzC76wT3oxLO65ChHGBONO+q0SMHCddvWqIKAH53AF/XLHPty2oCbJtikzC7OFnRB4KxQMG+mUaoB7DNhQgBnKNWqmGB8G7ga1UTgfn4bCb2OvqMOLjtIOf71zYcDmXEAgNDm5IuZzp3vtVat/2PeDufb/4rcNn3DSP8HLsf4DI+VkV0goNekLxaIkADh2ryzj3Zu8EyDwD1w7S7ykoAR67JemCfAOgsz1qqGgBIk+XO1QCmfOcO278qwLXh3PX/EdgHARgM749BIVNyVQCG5v1XbtaQcMFUBnBDQF1BKI2/FkyMnQPXFwCyd+uYtKqNvrxsmxT5Y5P7tJkcz/56Vaz8eZTvXp1CmrLe3sLffHtMIpFIJBKJRCKRSCQSifR/6zcpqBwqfrt8HwAAAABJRU5ErkJggg==" alt="CLauncher icon" />
+        <span>CLauncher</span>
+        <span class="brand-tag">main · 1.0.4</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#loaders" data-i18n="nav.loaders">Загрузчики</a>
+        <a href="#instances" data-i18n="nav.instances">Инстансы</a>
+        <a href="#architecture" data-i18n="nav.arch">Под капотом</a>
+        <a href="#download" data-i18n="nav.download">Скачать</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-set-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en">EN</button>
+        </div>
+        <a class="btn-gh-nav" href="https://github.com/chepupel123/CLauncher" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="hero.eyebrow">C++20 · Dear ImGui · OpenGL 3.3 Core · GPL-3.0</span>
+          </div>
+
+          <h1>
+            <span data-i18n="hero.h1a">Нативный Minecraft-лаунчер для </span><span class="hl" data-i18n="hero.h1b">старого железа</span>
+          </h1>
+
+          <p class="hero-lead" data-i18n="hero.lead">
+            Никакого Electron, браузерных движков, рекламы и телеметрии. Изолированные инстансы в стиле Prism, 5 загрузчиков модов (включая Forge, NeoForge и Quilt), портативная Java 8–25 с распаковкой через miniz и всего ~13 МБ ОЗУ в простое.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#download">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="hero.cta_dl">Скачать / Собрать</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/chepupel123/CLauncher/tree/main/src" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
+              </svg>
+              <span data-i18n="hero.cta_src">Исходный код /src</span>
+            </a>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-box">
+              <div class="metric-val">~13 MB</div>
+              <div class="metric-lbl" data-i18n="metric.ram">ОЗУ в простое</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">5</div>
+              <div class="metric-lbl" data-i18n="metric.loaders">Загрузчиков в main</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">JRE 8–25</div>
+              <div class="metric-lbl" data-i18n="metric.java">Авто-Adoptium + miniz</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">1.x + 26.x</div>
+              <div class="metric-lbl" data-i18n="metric.versions">Все релизы Mojang</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE DEAR IMGUI WINDOW -->
+        <div class="imgui-wrap">
+          <div class="os-window" aria-label="Interactive CLauncher UI preview">
+            <div class="os-titlebar">
+              <div class="os-title-left">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAYFBMVEUAVYv+/v4ASoPk7fIkaZd2pMCUtsw5dqFOharI2eTW4+sZYpOtx9homLd0ob0ycp2DqsRDfaRckLG+0uC70d4APXsAQn6hv9IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADa9yVYAAAAIHRSTlP///////////////////////////////8AAAAAAAAAADU49BUAAAMvSURBVHja7ZnZlqMgEIahQBBEjElP9/u/6ZjVhSIikJkzc+q/sk8n8KWoFRkjkUgkEolEIpFIJBKJRPo3BHf9rb1ZN+h20iCvf+5zVoSd1tHeWf6UMKqVLLZ4pxfqamzPtJo3f+mrjyCY5adshe3bC8clTh2GsP6QLN1/NDwu0SMEp4oAwBR/LxcaAfpqACAt35MdQoK2EsBqobh0SDCKGgCJ+3OO2GA2nfz8/tyGwQ6dKQUAyZPlsGh0pRYw6QAci0ZQRQCg+BEtD+EZmOALAEAf2p+r2QSdkcuEkAuApl/j1CT0bORMwM3Sj2W1CDC9vBda1vUhw2kGsLNTwmAl1PFAcV7UPmB9QDB/VyxwoOvqeMD2hwQmUisANCxKQsAGpX9JMLUny5J0S8NjGYGIu9iLoLmjqbPcNGgi9pV8F8QN6rjrB6Q7FMWt0PYEYmt1eNP5MJ8rIPhKMcDu+Smo5QK53/aZBNs6iNY6Bgn4bR4BjGuABlumcxejH8/ycrkMqP2GLALYpDnkd8AN8hH83+frMQEGIPLyYLPX80ktp0Cxehiez2bQEvMgUwMgSCngXtPRomq8nH7lwq4GQHD+cwX4nh3WowA55XgfoPHXVKV8M8Dj+eQbyT4FgHTdv9qb38HtefJBsczI5QAJUeCtfZ4unKxV8TSWA9AWZeIKADracP4ZgIWX7xZWrByWAzC76wT3oxLO65ChHGBONO+q0SMHCddvWqIKAH53AF/XLHPty2oCbJtikzC7OFnRB4KxQMG+mUaoB7DNhQgBnKNWqmGB8G7ga1UTgfn4bCb2OvqMOLjtIOf71zYcDmXEAgNDm5IuZzp3vtVat/2PeDufb/4rcNn3DSP8HLsf4DI+VkV0goNekLxaIkADh2ryzj3Zu8EyDwD1w7S7ykoAR67JemCfAOgsz1qqGgBIk+XO1QCmfOcO278qwLXh3PX/EdgHARgM749BIVNyVQCG5v1XbtaQcMFUBnBDQF1BKI2/FkyMnQPXFwCyd+uYtKqNvrxsmxT5Y5P7tJkcz/56Vaz8eZTvXp1CmrLe3sLffHtMIpFIJBKJRCKRSCQSifR/6zcpqBwqfrt8HwAAAABJRU5ErkJggg==" alt="" />
+                <span id="win-title">CLauncher 1.0.4 — Interactive Preview</span>
+              </div>
+              <div class="os-dots" aria-hidden="true">
+                <span class="os-dot"></span>
+                <span class="os-dot"></span>
+                <span class="os-dot close"></span>
+              </div>
+            </div>
+
+            <div class="imgui-body">
+              <div class="imgui-header-row">
+                <div class="imgui-title" id="ui-brand-title">CЛаунчер</div>
+                <button type="button" class="imgui-gear" id="btn-open-settings" title="Settings" aria-label="Settings">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3.5"/>
+                    <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="imgui-sep"></div>
+
+              <!-- Instance selector -->
+              <div class="imgui-row">
+                <div class="imgui-combo" id="ui-instance">
+                  <button type="button" class="imgui-combo-trigger" aria-label="Instance" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="imgui-combo-value">Survival-26.2</span>
+                    <span class="imgui-combo-arrow" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="2,3 8,3 5,7.5" fill="currentColor"/></svg>
+                    </span>
+                  </button>
+                  <ul class="imgui-combo-menu" role="listbox" aria-label="Instance"></ul>
+                </div>
+                <button type="button" class="imgui-sq-btn" id="btn-inst-add" title="Create Instance">+</button>
+                <button type="button" class="imgui-sq-btn" id="btn-inst-del" title="Delete Instance">-</button>
+                <span class="imgui-label">Instance</span>
+              </div>
+
+              <!-- Nickname -->
+              <div class="imgui-row">
+                <input type="text" class="imgui-field" id="ui-nick" maxlength="31" value="Steve" aria-label="Nickname" />
+                <span class="imgui-label" id="ui-lbl-nick">Никнейм</span>
+              </div>
+              <div class="imgui-warn" id="ui-nick-warn"></div>
+
+              <!-- Version -->
+              <div class="imgui-row">
+                <div class="imgui-combo" id="ui-version">
+                  <button type="button" class="imgui-combo-trigger" aria-label="Minecraft Version" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="imgui-combo-value">26.2</span>
+                    <span class="imgui-combo-arrow" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="2,3 8,3 5,7.5" fill="currentColor"/></svg>
+                    </span>
+                  </button>
+                  <ul class="imgui-combo-menu" role="listbox" aria-label="Minecraft Version"></ul>
+                </div>
+                <span class="imgui-label" id="ui-lbl-ver">Версия</span>
+              </div>
+
+              <!-- Mod Loader -->
+              <div class="imgui-sublabel" id="ui-lbl-loader">Загрузчик модов:</div>
+              <div class="imgui-row">
+                <div class="imgui-combo" id="ui-loader">
+                  <button type="button" class="imgui-combo-trigger" aria-label="Mod Loader" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="imgui-combo-value">Fabric</span>
+                    <span class="imgui-combo-arrow" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="2,3 8,3 5,7.5" fill="currentColor"/></svg>
+                    </span>
+                  </button>
+                  <ul class="imgui-combo-menu" role="listbox" aria-label="Mod Loader"></ul>
+                </div>
+              </div>
+
+              <!-- Fabric Performance Mods checkbox -->
+              <label class="imgui-check-row" id="ui-perf-row">
+                <input type="checkbox" id="ui-perf-check" checked />
+                <span id="ui-perf-text">Оптимизация: Sodium + Lithium + FerriteCore</span>
+              </label>
+
+              <!-- Vanilla mods hint -->
+              <div class="imgui-hint" id="ui-vanilla-hint" style="display:none;"></div>
+
+              <!-- My Mods / Resource Packs -->
+              <div class="imgui-btn-row" id="ui-folder-btns">
+                <button type="button" class="imgui-btn" id="btn-my-mods">Мои моды</button>
+                <button type="button" class="imgui-btn" id="btn-rp">Ресурспаки</button>
+              </div>
+
+              <div class="imgui-sep"></div>
+
+              <!-- Footer status / Progress / Play -->
+              <div class="imgui-status">
+                <span id="ui-status-text">Готов к запуску</span>
+                <span class="mono" id="ui-status-speed" style="font-size:0.74rem;color:#7cc4ff;"></span>
+              </div>
+
+              <div class="imgui-progress-wrap" id="ui-progress-wrap">
+                <div class="imgui-progress-track">
+                  <div class="imgui-progress-fill" id="ui-progress-fill"></div>
+                  <div class="imgui-progress-pct" id="ui-progress-pct">0%</div>
+                </div>
+              </div>
+
+              <button type="button" class="imgui-btn play" id="btn-play">Играть</button>
+
+              <!-- SETTINGS MODAL -->
+              <div class="imgui-modal-backdrop" id="modal-settings">
+                <div class="imgui-modal">
+                  <h4 id="m-set-title">Настройки</h4>
+                  <div class="imgui-sep"></div>
+                  <div class="imgui-sublabel" id="m-set-lang-lbl" style="margin-top:0;">Язык</div>
+                  <div class="imgui-combo" id="m-set-lang" style="width:100%;margin-bottom:8px;">
+                    <button type="button" class="imgui-combo-trigger" aria-label="Language" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="imgui-combo-value">Русский</span>
+                      <span class="imgui-combo-arrow" aria-hidden="true">
+                        <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="2,3 8,3 5,7.5" fill="currentColor"/></svg>
+                      </span>
+                    </button>
+                    <ul class="imgui-combo-menu" role="listbox" aria-label="Language"></ul>
+                  </div>
+                  <div class="imgui-sublabel" id="m-set-ram-lbl">Выделение памяти:</div>
+                  <div class="ram-radios" id="m-ram-radios">
+                    <label class="ram-radio"><input type="radio" name="ui_ram" value="512">512 MB</label>
+                    <label class="ram-radio"><input type="radio" name="ui_ram" value="1024">1024 MB</label>
+                    <label class="ram-radio"><input type="radio" name="ui_ram" value="2048" checked>2048 MB</label>
+                    <label class="ram-radio"><input type="radio" name="ui_ram" value="3072">3072 MB</label>
+                    <label class="ram-radio"><input type="radio" name="ui_ram" value="4096">4096 MB</label>
+                  </div>
+                  <div class="imgui-hint" id="m-set-ram-selected" style="margin-top:2px;">Выбрано: 2048 МБ</div>
+                  <div class="imgui-sep"></div>
+                  <a class="imgui-btn" id="m-set-discord" href="https://discord.gg/kazYTTErkT" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;margin-bottom:8px;">Сообщить об ошибке в Discord</a>
+                  <button type="button" class="imgui-btn" id="m-set-close">Закрыть</button>
+                </div>
+              </div>
+
+              <!-- CREATE INSTANCE MODAL -->
+              <div class="imgui-modal-backdrop" id="modal-create">
+                <div class="imgui-modal">
+                  <h4>Create Instance</h4>
+                  <div class="imgui-sep"></div>
+                  <div class="imgui-sublabel" style="margin-top:0;">Enter a name for the new instance:</div>
+                  <input type="text" class="imgui-field" id="m-create-input" style="width:100%;" maxlength="63" value="New Instance" />
+                  <div class="modal-err" id="m-create-err"></div>
+                  <div class="imgui-sep"></div>
+                  <div class="imgui-btn-row" style="margin-bottom:0;">
+                    <button type="button" class="imgui-btn" id="m-create-ok">Create</button>
+                    <button type="button" class="imgui-btn" id="m-create-cancel">Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DELETE INSTANCE MODAL -->
+              <div class="imgui-modal-backdrop" id="modal-delete">
+                <div class="imgui-modal">
+                  <h4>Delete Instance</h4>
+                  <div class="imgui-sep"></div>
+                  <div style="font-size:0.84rem;margin-bottom:8px;" id="m-del-prompt">Are you sure?</div>
+                  <label class="imgui-check-row" style="margin:6px 0;">
+                    <input type="checkbox" id="m-del-perm" />
+                    <span>Delete permanently (skip trash)</span>
+                  </label>
+                  <div class="modal-note-safe" id="m-del-note">Instance will be moved to ~/.clauncher/trash/</div>
+                  <div class="imgui-sep"></div>
+                  <div class="imgui-btn-row" style="margin-bottom:0;">
+                    <button type="button" class="imgui-btn" id="m-del-ok">Yes, Delete</button>
+                    <button type="button" class="imgui-btn" id="m-del-cancel">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live backend telemetry readout -->
+          <div class="engine-readout" aria-live="polite">
+            <div class="readout-line">
+              <span class="readout-k">JavaManager:</span>
+              <span class="readout-v" id="ro-java"></span>
+            </div>
+            <div class="readout-line">
+              <span class="readout-k">JVM flags:</span>
+              <span class="readout-v" id="ro-jvm"></span>
+            </div>
+            <div class="readout-line">
+              <span class="readout-k">Pipeline:</span>
+              <span class="readout-v" id="ro-pipe"></span>
+            </div>
+            <div class="readout-line">
+              <span class="readout-k">gameDir:</span>
+              <span class="readout-v" id="ro-dir"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MOD LOADERS ================= -->
+    <section class="block" id="loaders">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">src/mod_loader.h · src/ModLoaders.cpp</div>
+          <h2 data-i18n="loaders.title">5 загрузчиков модов — прямо из коробки</h2>
+          <p data-i18n="loaders.sub">
+            В актуальном коде ветки main (v1.0.4) лаунчер больше не ограничивается Vanilla и Fabric. Поддержка Forge, NeoForge и Quilt встроена в установщик, менеджер инстансов и загрузчик JVM.
+          </p>
+        </div>
+
+        <div class="loaders-grid">
+          <!-- Vanilla -->
+          <article class="loader-card">
+            <div class="loader-top">
+              <div class="loader-name-wrap">
+                <span class="loader-dot" style="background:#3dd68c;"></span>
+                <h3 class="loader-name">Vanilla</h3>
+              </div>
+              <span class="badge badge-green">1.x · 26.x+</span>
+            </div>
+            <p class="loader-desc" data-i18n="ld.vanilla.desc">
+              Все официальные релизы Mojang, включая классическую ветку 1.x и новую year-based линейку 26.x+. Локальный кэш манифеста с TTL 1 час, автоматическая проверка SHA1 и распаковка нативных библиотек.
+            </p>
+            <div class="loader-meta">
+              <div>Source: <span>piston-meta.mojang.com</span></div>
+            </div>
+          </article>
+
+          <!-- Fabric -->
+          <article class="loader-card">
+            <div class="loader-top">
+              <div class="loader-name-wrap">
+                <span class="loader-dot" style="background:#e8d3a2;"></span>
+                <h3 class="loader-name">Fabric</h3>
+              </div>
+              <span class="badge badge-blue">1.14+ · 26.x+</span>
+            </div>
+            <p class="loader-desc" data-i18n="ld.fabric.desc">
+              Актуальный loader подтягивается с Fabric Meta и ставится в изолированной staging-папке. Для 1.16.4+ и 26.x+ доступна галочка автоустановки оптимизации с Modrinth: Fabric API, Sodium, Lithium и FerriteCore.
+            </p>
+            <div class="loader-meta">
+              <div>API: <span>meta.fabricmc.net + Modrinth</span></div>
+            </div>
+          </article>
+
+          <!-- Quilt -->
+          <article class="loader-card">
+            <div class="loader-top">
+              <div class="loader-name-wrap">
+                <span class="loader-dot" style="background:#a78bfa;"></span>
+                <h3 class="loader-name">Quilt</h3>
+              </div>
+              <span class="badge badge-blue">1.14.4+ · 26.x+</span>
+            </div>
+            <p class="loader-desc" data-i18n="ld.quilt.desc">
+              Прямая загрузка профиля и версий загрузчика через Quilt Meta v3 без сторонних утилит. Автоматический маппинг Maven-библиотек и подключение папки модов инстанса через -Dfabric.addMods.
+            </p>
+            <div class="loader-meta">
+              <div>API: <span>meta.quiltmc.org/v3</span></div>
+            </div>
+          </article>
+
+          <!-- Forge -->
+          <article class="loader-card">
+            <div class="loader-top">
+              <div class="loader-name-wrap">
+                <span class="loader-dot" style="background:#f0b429;"></span>
+                <h3 class="loader-name">Forge (Legacy + Modern)</h3>
+              </div>
+              <span class="badge badge-amber">1.x · 26.x+</span>
+            </div>
+            <p class="loader-desc" data-i18n="ld.forge.desc">
+              Два раздельных пайплайна под разные эпохи Minecraft: Legacy (&lt; 1.13, включая 1.7.10 и 1.12.2) собирается по метаданным Prism с патчем universal JAR и автоподстановкой FMLTweaker; Modern (&gt;= 1.13) использует официальный инсталлятор Forge через ProcessRunner и JPMS (client-srg.jar).
+            </p>
+            <div class="loader-meta">
+              <div>Legacy: <span>meta.prismlauncher.org</span></div>
+              <div>Modern: <span>maven.minecraftforge.net</span></div>
+            </div>
+          </article>
+
+          <!-- NeoForge -->
+          <article class="loader-card">
+            <div class="loader-top">
+              <div class="loader-name-wrap">
+                <span class="loader-dot" style="background:#fb923c;"></span>
+                <h3 class="loader-name">NeoForge</h3>
+              </div>
+              <span class="badge badge-blue">1.20.x · 1.21.x · 26.x+</span>
+            </div>
+            <p class="loader-desc" data-i18n="ld.neoforge.desc">
+              Поддерживает как раннюю ветку 1.20.1 (47.1.*), так и современные сборки neoforge-*. Читает JPMS-флаги из JSON-профиля (-p, --add-modules, --add-opens), убирает @jar в Maven-именах и дедуплицирует версии библиотек в classpath, предотвращая ResolutionException.
+            </p>
+            <div class="loader-meta">
+              <div>API: <span>maven.neoforged.net</span></div>
+              <div>JPMS: <span>Deduplicated classpath</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MULTI-INSTANCE ARCHITECTURE ================= -->
+    <section class="block" id="instances">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">src/instance.cpp · src/instance_manager.cpp · src/paths.h</div>
+          <h2 data-i18n="inst.title">Изолированные инстансы и общий кэш</h2>
+          <p data-i18n="inst.sub">
+            Архитектура в стиле Prism Launcher: каждый профиль живёт в собственной папке .minecraft, а тяжёлые библиотеки, ассеты и JRE хранятся в общем кэше без дублирования на диске.
+          </p>
+        </div>
+
+        <div class="instances-grid">
+          <div class="fs-card">
+            <div class="fs-bar">
+              <span class="fs-path-title" id="fs-root-label">~/.clauncher/</span>
+              <div class="os-tabs" role="tablist">
+                <button type="button" class="os-tab active" data-fs-os="linux">Linux</button>
+                <button type="button" class="os-tab" data-fs-os="windows">Windows</button>
+              </div>
+            </div>
+            <pre class="fs-tree" id="fs-tree-content"></pre>
+          </div>
+
+          <div class="instance-points">
+            <div class="point-card">
+              <div class="point-icon green">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="inst.p1.t">Полная изоляция сборок</h3>
+                <p data-i18n="inst.p1.d">У каждого инстанса свой instance.json (версия, загрузчик, ОЗУ, никнейм, опциональный путь к Java) и своя .minecraft/{mods, saves, resourcepacks, config}. Сборки на 1.12.2 Forge и 26.2 Fabric не мешают друг другу.</p>
+              </div>
+            </div>
+
+            <div class="point-card">
+              <div class="point-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="inst.p2.t">Нулевое дублирование в shared/</h3>
+                <p data-i18n="inst.p2.d">Ассеты, библиотеки и клиентские JAR-файлы кешируются один раз в shared/. Новый инстанс на уже скачанной версии Minecraft создаётся мгновенно и почти не занимает места.</p>
+              </div>
+            </div>
+
+            <div class="point-card">
+              <div class="point-icon amber">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="inst.p3.t">Безопасное удаление в корзину</h3>
+                <p data-i18n="inst.p3.d">По умолчанию удаляемый инстанс переносится в trash/&lt;name&gt;_YYYYMMDD_HHMMSS. При желании можно отметить безвозвратное удаление. Последний инстанс и активный профиль во время запуска защищены от удаления.</p>
+              </div>
+            </div>
+
+            <div class="point-card">
+              <div class="point-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div>
+                <h3 data-i18n="inst.p4.t">Быстрый доступ к модам и ресурспакам</h3>
+                <p data-i18n="inst.p4.d">Кнопки «Мои моды» и «Ресурспаки» открывают папки именно текущего выбранного инстанса напрямую через xdg-open (Linux) или ShellExecuteW (Windows).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ARCHITECTURE / UNDER THE HOOD ================= -->
+    <section class="block" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">CMakeLists.txt · src/*.cpp</div>
+          <h2 data-i18n="arch.title">Инженерные детали под капотом</h2>
+          <p data-i18n="arch.sub">
+            Каждая подсистема написана на современном C++20 с фокусом на минимальный расход памяти, переносимость и безопасный запуск на слабых и старых ПК.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <span class="arch-file">src/JavaManager.cpp</span>
+            <h3 data-i18n="arch.c1.t">Портативная Java 8–25 + miniz</h3>
+            <p data-i18n="arch.c1.d">
+              Лаунчер сам определяет нужную версию JRE (Java 8 для &lt;1.17, Java 17 для 1.17–1.20.4, Java 21 для 1.20.5–1.21.x, Java 25 для 26.x+) и скачивает её с Eclipse Adoptium. Архив распаковывается встроенной библиотекой miniz с защитой от path-traversal и проверкой через java -version.
+            </p>
+            <div class="arch-pills">
+              <span class="mini-code">Adoptium API</span>
+              <span class="mini-code">miniz</span>
+              <span class="mini-code">No sudo</span>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <span class="arch-file">src/java_launcher.cpp</span>
+            <h3 data-i18n="arch.c2.t">JVM-флаги под слабое железо</h3>
+            <p data-i18n="arch.c2.d">
+              Для Java 17+ настраивается G1GC с динамическим числом потоков ParallelGCThreads = max(1, CPU / 2). На Java 25+ автоматически включается -XX:+UseCompactObjectHeaders для экономии ОЗУ, а на Java 8 используется ParallelGC.
+            </p>
+            <div class="arch-pills">
+              <span class="mini-code">UseG1GC</span>
+              <span class="mini-code">CompactObjectHeaders</span>
+              <span class="mini-code">512–4096 MB</span>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <span class="arch-file">src/Downloader.cpp</span>
+            <h3 data-i18n="arch.c3.t">Многопоточный загрузчик + SHA1</h3>
+            <p data-i18n="arch.c3.d">
+              Адаптивный пул до 16 потоков (настраивается через LAUNCHER_DL_THREADS), запись через временные .part-файлы, проверка контрольных сумм SHA1 средствами OpenSSL EVP, отображение скорости (МБ/с), ETA и безопасная отмена.
+            </p>
+            <div class="arch-pills">
+              <span class="mini-code">libcurl</span>
+              <span class="mini-code">OpenSSL EVP SHA1</span>
+              <span class="mini-code">≤16 threads</span>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <span class="arch-file">src/ProcessRunner.cpp</span>
+            <h3 data-i18n="arch.c4.t">Безопасный запуск без shell</h3>
+            <p data-i18n="arch.c4.d">
+              Инсталляторы и сама игра запускаются напрямую через fork/execv, posix_spawn или CreateProcessW с корректным экранированием MSVCRT и таймаутами. Длинный classpath передаётся через @argfile (с 8.3 short-path на Windows для кириллических путей).
+            </p>
+            <div class="arch-pills">
+              <span class="mini-code">posix_spawn</span>
+              <span class="mini-code">CreateProcessW</span>
+              <span class="mini-code">@argfile</span>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <span class="arch-file">src/curl_tls.cpp · single_instance.cpp</span>
+            <h3 data-i18n="arch.c5.t">Защита, TLS и офлайн-UUID</h3>
+            <p data-i18n="arch.c5.d">
+              Автоматическая защита от Log4Shell (-Dlog4j2.formatMsgNoLookups=true) для версий ниже 1.18.1, строгая проверка TLS (Schannel / cacert.pem на Windows), защита от двойного запуска (flock / CreateMutexW) и стабильный офлайн-UUID (MD5 v3).
+            </p>
+            <div class="arch-pills">
+              <span class="mini-code">Log4Shell fix</span>
+              <span class="mini-code">Strict TLS</span>
+              <span class="mini-code">MD5 v3 UUID</span>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <span class="arch-file">src/launcher.cpp · CMakeLists.txt</span>
+            <h3 data-i18n="arch.c6.t">Компактный бинарник и адаптивный UI</h3>
+            <p data-i18n="arch.c6.d">
+              Релизная сборка с -Os, LTO и --gc-sections. Адаптивный Dear ImGui интерфейс с автоподгонкой высоты окна (уважающей ручной ресайз), переключением RU/EN на лету, скрытием окна во время игры и подробными логами в clauncher.log и game.log.
+            </p>
+            <div class="arch-pills">
+              <span class="mini-code">-Os -flto</span>
+              <span class="mini-code">RU / EN live</span>
+              <span class="mini-code">OpenGL 3.3</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DOWNLOAD & BUILD ================= -->
+    <section class="block" id="download">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Releases (v1.0.3) · Main source (v1.0.4)</div>
+          <h2 data-i18n="dl.title">Скачать или собрать актуальный main</h2>
+          <p data-i18n="dl.sub">
+            Свободное ПО под лицензией GNU GPL v3.0. Выберите готовый архив из GitHub Releases или соберите самую свежую версию 1.0.4 напрямую из исходников.
+          </p>
+        </div>
+
+        <!-- Honest v1.0.3 vs main v1.0.4 banner -->
+        <div class="release-notice">
+          <div class="notice-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div>
+            <h3 data-i18n="dl.notice.t">Нюанс версий: готовые сборки (v1.0.3) vs ветка main (v1.0.4)</h3>
+            <p data-i18n="dl.notice.d">
+              В опубликованном релизе v1.0.3 на GitHub Releases уже есть изолированные инстансы, shared-кэш, Minecraft 26.x, Java 25, Vanilla и Fabric. Поддержка Forge (Legacy + Modern), NeoForge, Quilt, встроенный miniz, ProcessRunner и обновлённый адаптивный UI уже находятся в ветке main (CMake v1.0.4, CI зелёный) — их можно получить сборкой из исходников ниже до выхода бинарного релиза v1.0.4.
+            </p>
+          </div>
+        </div>
+
+        <!-- Prebuilt Release Cards -->
+        <div class="dl-grid">
+          <article class="dl-card">
+            <div class="dl-head">
+              <div class="dl-os">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3dd68c" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="14" rx="2"/>
+                  <line x1="8" y1="21" x2="16" y2="21"/>
+                  <line x1="12" y1="18" x2="12" y2="21"/>
+                </svg>
+                <span>Linux x86_64</span>
+              </div>
+              <span class="badge badge-green" data-i18n="dl.linux.badge">v1.0.3 · Протестировано</span>
+            </div>
+            <ul class="dl-list">
+              <li data-i18n="dl.linux.l1">Архив CLauncher-Linux.zip (~7.0 МБ) с самодостаточным CLauncher-x86_64.AppImage</li>
+              <li data-i18n="dl.linux.l2">Требования: glibc 2.35+ и OpenGL 3.3 Core; системная Java не нужна</li>
+              <li data-i18n="dl.linux.l3">Проверен полный цикл установки и запуска на Linux Mint 22.3, Debian/RPM/Arch</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/chepupel123/CLauncher/releases/download/v1.0.3/CLauncher-Linux.zip">
+                <span data-i18n="dl.linux.btn">Скачать Linux.zip (v1.0.3)</span>
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/chepupel123/CLauncher/releases" target="_blank" rel="noopener noreferrer">
+                <span data-i18n="dl.all_releases">Все релизы</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-head">
+              <div class="dl-os">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0b429" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="8" height="8"/>
+                  <rect x="13" y="3" width="8" height="8"/>
+                  <rect x="3" y="13" width="8" height="8"/>
+                  <rect x="13" y="13" width="8" height="8"/>
+                </svg>
+                <span>Windows 10/11 x64</span>
+              </div>
+              <span class="badge badge-amber" data-i18n="dl.win.badge">v1.0.3 · Beta</span>
+            </div>
+            <ul class="dl-list">
+              <li data-i18n="dl.win.l1">Архив CLauncher-Windows-x64.zip (~8.2 МБ): CLauncher.exe, DLL (GLFW/curl/OpenSSL) и cacert.pem</li>
+              <li data-i18n="dl.win.l2">Требования: Windows 10/11 64-bit и OpenGL 3.3 Core; сборка через MSYS2 UCRT64</li>
+              <li data-i18n="dl.win.l3">Статус beta: .exe не подписан — в SmartScreen нажмите «Подробнее» → «Выполнить в любом случае»</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/chepupel123/CLauncher/releases/download/v1.0.3/CLauncher-Windows-x64.zip">
+                <span data-i18n="dl.win.btn">Скачать Windows-x64.zip (v1.0.3)</span>
+              </a>
+              <a class="btn btn-secondary" href="https://discord.gg/kazYTTErkT" target="_blank" rel="noopener noreferrer">
+                <span data-i18n="dl.discord">Сообщить о баге (Discord)</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Build main v1.0.4 from Source -->
+        <div class="build-box">
+          <div class="build-header">
+            <div class="build-title-wrap">
+              <span class="build-title" data-i18n="build.title">Сборка актуального main (v1.0.4 — все 5 загрузчиков)</span>
+              <span class="badge badge-blue">CMake + FetchContent(miniz)</span>
+            </div>
+            <div class="build-tabs" role="tablist">
+              <button type="button" class="build-tab active" data-build-tab="debian">Debian / Ubuntu / Mint</button>
+              <button type="button" class="build-tab" data-build-tab="fedora">Fedora</button>
+              <button type="button" class="build-tab" data-build-tab="arch">Arch</button>
+              <button type="button" class="build-tab" data-build-tab="windows">Windows (MSYS2 UCRT64)</button>
+            </div>
+          </div>
+          <div class="build-code-wrap">
+            <button type="button" class="copy-btn" id="btn-copy-build" data-i18n="build.copy">Копировать</button>
+            <pre class="build-code" id="build-code-block"></pre>
+          </div>
+          <div class="build-footnote" data-i18n="build.note">
+            Dear ImGui уже включён в репозиторий (extern/imgui), а miniz автоматически подтягивается через CMake FetchContent при конфигурации. В CMakeLists.txt добавлен фикс для GCC 16 на MinGW (-fno-declone-ctor-dtor).
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="brand">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAYFBMVEUAVYv+/v4ASoPk7fIkaZd2pMCUtsw5dqFOharI2eTW4+sZYpOtx9homLd0ob0ycp2DqsRDfaRckLG+0uC70d4APXsAQn6hv9IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADa9yVYAAAAIHRSTlP///////////////////////////////8AAAAAAAAAADU49BUAAAMvSURBVHja7ZnZlqMgEIahQBBEjElP9/u/6ZjVhSIikJkzc+q/sk8n8KWoFRkjkUgkEolEIpFIJBKJRPo3BHf9rb1ZN+h20iCvf+5zVoSd1tHeWf6UMKqVLLZ4pxfqamzPtJo3f+mrjyCY5adshe3bC8clTh2GsP6QLN1/NDwu0SMEp4oAwBR/LxcaAfpqACAt35MdQoK2EsBqobh0SDCKGgCJ+3OO2GA2nfz8/tyGwQ6dKQUAyZPlsGh0pRYw6QAci0ZQRQCg+BEtD+EZmOALAEAf2p+r2QSdkcuEkAuApl/j1CT0bORMwM3Sj2W1CDC9vBda1vUhw2kGsLNTwmAl1PFAcV7UPmB9QDB/VyxwoOvqeMD2hwQmUisANCxKQsAGpX9JMLUny5J0S8NjGYGIu9iLoLmjqbPcNGgi9pV8F8QN6rjrB6Q7FMWt0PYEYmt1eNP5MJ8rIPhKMcDu+Smo5QK53/aZBNs6iNY6Bgn4bR4BjGuABlumcxejH8/ycrkMqP2GLALYpDnkd8AN8hH83+frMQEGIPLyYLPX80ktp0Cxehiez2bQEvMgUwMgSCngXtPRomq8nH7lwq4GQHD+cwX4nh3WowA55XgfoPHXVKV8M8Dj+eQbyT4FgHTdv9qb38HtefJBsczI5QAJUeCtfZ4unKxV8TSWA9AWZeIKADracP4ZgIWX7xZWrByWAzC76wT3oxLO65ChHGBONO+q0SMHCddvWqIKAH53AF/XLHPty2oCbJtikzC7OFnRB4KxQMG+mUaoB7DNhQgBnKNWqmGB8G7ga1UTgfn4bCb2OvqMOLjtIOf71zYcDmXEAgNDm5IuZzp3vtVat/2PeDufb/4rcNn3DSP8HLsf4DI+VkV0goNekLxaIkADh2ryzj3Zu8EyDwD1w7S7ykoAR67JemCfAOgsz1qqGgBIk+XO1QCmfOcO278qwLXh3PX/EdgHARgM749BIVNyVQCG5v1XbtaQcMFUBnBDQF1BKI2/FkyMnQPXFwCyd+uYtKqNvrxsmxT5Y5P7tJkcz/56Vaz8eZTvXp1CmrLe3sLffHtMIpFIJBKJRCKRSCQSifR/6zcpqBwqfrt8HwAAAABJRU5ErkJggg==" alt="CLauncher" />
+          <span>CLauncher</span>
+          <span class="badge badge-neutral">GNU GPL v3.0</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/chepupel123/CLauncher" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/chepupel123/CLauncher/tree/main/src" target="_blank" rel="noopener noreferrer">/src</a>
+          <a href="https://github.com/chepupel123/CLauncher/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://discord.gg/kazYTTErkT" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a href="https://github.com/chepupel123/CLauncher/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>
+        </div>
+      </div>
+      <div class="disclaimer" data-i18n="footer.disclaimer">
+        © 2026 chepupel123. Свободное ПО под лицензией GNU GPL v3.0. Не является официальным продуктом Minecraft; не одобрено Mojang или Microsoft и не связано с ними.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================= I18N DICTIONARY ================= */
+      const I18N = {
+        ru: {
+          "nav.loaders": "Загрузчики",
+          "nav.instances": "Инстансы",
+          "nav.arch": "Под капотом",
+          "nav.download": "Скачать",
+          "hero.eyebrow": "C++20 · Dear ImGui · OpenGL 3.3 Core · GPL-3.0",
+          "hero.h1a": "Нативный Minecraft-лаунчер для ",
+          "hero.h1b": "старого железа",
+          "hero.lead": "Никакого Electron, браузерных движков, рекламы и телеметрии. Изолированные инстансы в стиле Prism, 5 загрузчиков модов (включая Forge, NeoForge и Quilt), портативная Java 8–25 с распаковкой через miniz и всего ~13 МБ ОЗУ в простое.",
+          "hero.cta_dl": "Скачать / Собрать",
+          "hero.cta_src": "Исходный код /src",
+          "metric.ram": "ОЗУ в простое",
+          "metric.loaders": "Загрузчиков в main",
+          "metric.java": "Авто-Adoptium + miniz",
+          "metric.versions": "Все релизы Mojang",
+          "loaders.title": "5 загрузчиков модов — прямо из коробки",
+          "loaders.sub": "В актуальном коде ветки main (v1.0.4) лаунчер больше не ограничивается Vanilla и Fabric. Поддержка Forge, NeoForge и Quilt встроена в установщик, менеджер инстансов и загрузчик JVM.",
+          "ld.vanilla.desc": "Все официальные релизы Mojang, включая классическую ветку 1.x и новую year-based линейку 26.x+. Локальный кэш манифеста с TTL 1 час, автоматическая проверка SHA1 и распаковка нативных библиотек.",
+          "ld.fabric.desc": "Актуальный loader подтягивается с Fabric Meta и ставится в изолированной staging-папке. Для 1.16.4+ и 26.x+ доступна галочка автоустановки оптимизации с Modrinth: Fabric API, Sodium, Lithium и FerriteCore.",
+          "ld.quilt.desc": "Прямая загрузка профиля и версий загрузчика через Quilt Meta v3 без сторонних утилит. Автоматический маппинг Maven-библиотек и подключение папки модов инстанса через -Dfabric.addMods.",
+          "ld.forge.desc": "Два раздельных пайплайна под разные эпохи Minecraft: Legacy (< 1.13, включая 1.7.10 и 1.12.2) собирается по метаданным Prism с патчем universal JAR и автоподстановкой FMLTweaker; Modern (>= 1.13) использует официальный инсталлятор Forge через ProcessRunner и JPMS (client-srg.jar).",
+          "ld.neoforge.desc": "Поддерживает как раннюю ветку 1.20.1 (47.1.*), так и современные сборки neoforge-*. Читает JPMS-флаги из JSON-профиля (-p, --add-modules, --add-opens), убирает @jar в Maven-именах и дедуплицирует версии библиотек в classpath, предотвращая ResolutionException.",
+          "inst.title": "Изолированные инстансы и общий кэш",
+          "inst.sub": "Архитектура в стиле Prism Launcher: каждый профиль живёт в собственной папке .minecraft, а тяжёлые библиотеки, ассеты и JRE хранятся в общем кэше без дублирования на диске.",
+          "inst.p1.t": "Полная изоляция сборок",
+          "inst.p1.d": "У каждого инстанса свой instance.json (версия, загрузчик, ОЗУ, никнейм, опциональный путь к Java) и своя .minecraft/{mods, saves, resourcepacks, config}. Сборки на 1.12.2 Forge и 26.2 Fabric не мешают друг другу.",
+          "inst.p2.t": "Нулевое дублирование в shared/",
+          "inst.p2.d": "Ассеты, библиотеки и клиентские JAR-файлы кешируются один раз в shared/. Новый инстанс на уже скачанной версии Minecraft создаётся мгновенно и почти не занимает места.",
+          "inst.p3.t": "Безопасное удаление в корзину",
+          "inst.p3.d": "По умолчанию удаляемый инстанс переносится в trash/<name>_YYYYMMDD_HHMMSS. При желании можно отметить безвозвратное удаление. Последний инстанс и активный профиль во время запуска защищены от удаления.",
+          "inst.p4.t": "Быстрый доступ к модам и ресурспакам",
+          "inst.p4.d": "Кнопки «Мои моды» и «Ресурспаки» открывают папки именно текущего выбранного инстанса напрямую через xdg-open (Linux) или ShellExecuteW (Windows).",
+          "arch.title": "Инженерные детали под капотом",
+          "arch.sub": "Каждая подсистема написана на современном C++20 с фокусом на минимальный расход памяти, переносимость и безопасный запуск на слабых и старых ПК.",
+          "arch.c1.t": "Портативная Java 8–25 + miniz",
+          "arch.c1.d": "Лаунчер сам определяет нужную версию JRE (Java 8 для <1.17, Java 17 для 1.17–1.20.4, Java 21 для 1.20.5–1.21.x, Java 25 для 26.x+) и скачивает её с Eclipse Adoptium. Архив распаковывается встроенной библиотекой miniz с защитой от path-traversal и проверкой через java -version.",
+          "arch.c2.t": "JVM-флаги под слабое железо",
+          "arch.c2.d": "Для Java 17+ настраивается G1GC с динамическим числом потоков ParallelGCThreads = max(1, CPU / 2). На Java 25+ автоматически включается -XX:+UseCompactObjectHeaders для экономии ОЗУ, а на Java 8 используется ParallelGC.",
+          "arch.c3.t": "Многопоточный загрузчик + SHA1",
+          "arch.c3.d": "Адаптивный пул до 16 потоков (настраивается через LAUNCHER_DL_THREADS), запись через временные .part-файлы, проверка контрольных сумм SHA1 средствами OpenSSL EVP, отображение скорости (МБ/с), ETA и безопасная отмена.",
+          "arch.c4.t": "Безопасный запуск без shell",
+          "arch.c4.d": "Инсталляторы и сама игра запускаются напрямую через fork/execv, posix_spawn или CreateProcessW с корректным экранированием MSVCRT и таймаутами. Длинный classpath передаётся через @argfile (с 8.3 short-path на Windows для кириллических путей).",
+          "arch.c5.t": "Защита, TLS и офлайн-UUID",
+          "arch.c5.d": "Автоматическая защита от Log4Shell (-Dlog4j2.formatMsgNoLookups=true) для версий ниже 1.18.1, строгая проверка TLS (Schannel / cacert.pem на Windows), защита от двойного запуска (flock / CreateMutexW) и стабильный офлайн-UUID (MD5 v3).",
+          "arch.c6.t": "Компактный бинарник и адаптивный UI",
+          "arch.c6.d": "Релизная сборка с -Os, LTO и --gc-sections. Адаптивный Dear ImGui интерфейс с автоподгонкой высоты окна (уважающей ручной ресайз), переключением RU/EN на лету, скрытием окна во время игры и подробными логами в clauncher.log и game.log.",
+          "dl.title": "Скачать или собрать актуальный main",
+          "dl.sub": "Свободное ПО под лицензией GNU GPL v3.0. Выберите готовый архив из GitHub Releases или соберите самую свежую версию 1.0.4 напрямую из исходников.",
+          "dl.notice.t": "Нюанс версий: готовые сборки (v1.0.3) vs ветка main (v1.0.4)",
+          "dl.notice.d": "В опубликованном релизе v1.0.3 на GitHub Releases уже есть изолированные инстансы, shared-кэш, Minecraft 26.x, Java 25, Vanilla и Fabric. Поддержка Forge (Legacy + Modern), NeoForge, Quilt, встроенный miniz, ProcessRunner и обновлённый адаптивный UI уже находятся в ветке main (CMake v1.0.4, CI зелёный) — их можно получить сборкой из исходников ниже до выхода бинарного релиза v1.0.4.",
+          "dl.linux.badge": "v1.0.3 · Протестировано",
+          "dl.linux.l1": "Архив CLauncher-Linux.zip (~7.0 МБ) с самодостаточным CLauncher-x86_64.AppImage",
+          "dl.linux.l2": "Требования: glibc 2.35+ и OpenGL 3.3 Core; системная Java не нужна",
+          "dl.linux.l3": "Проверен полный цикл установки и запуска на Linux Mint 22.3, Debian/RPM/Arch",
+          "dl.linux.btn": "Скачать Linux.zip (v1.0.3)",
+          "dl.all_releases": "Все релизы",
+          "dl.win.badge": "v1.0.3 · Beta",
+          "dl.win.l1": "Архив CLauncher-Windows-x64.zip (~8.2 МБ): CLauncher.exe, DLL (GLFW/curl/OpenSSL) и cacert.pem",
+          "dl.win.l2": "Требования: Windows 10/11 64-bit и OpenGL 3.3 Core; сборка через MSYS2 UCRT64",
+          "dl.win.l3": "Статус beta: .exe не подписан — в SmartScreen нажмите «Подробнее» → «Выполнить в любом случае»",
+          "dl.win.btn": "Скачать Windows-x64.zip (v1.0.3)",
+          "dl.discord": "Сообщить о баге (Discord)",
+          "build.title": "Сборка актуального main (v1.0.4 — все 5 загрузчиков)",
+          "build.copy": "Копировать",
+          "build.copied": "Скопировано!",
+          "build.note": "Dear ImGui уже включён в репозиторий (extern/imgui), а miniz автоматически подтягивается через CMake FetchContent при конфигурации. В CMakeLists.txt добавлен фикс для GCC 16 на MinGW (-fno-declone-ctor-dtor).",
+          "footer.disclaimer": "© 2026 chepupel123. Свободное ПО под лицензией GNU GPL v3.0. Не является официальным продуктом Minecraft; не одобрено Mojang или Microsoft и не связано с ними.",
+          // Interactive ImGui L10n (matching src/launcher.cpp)
+          "ui.title": "CЛаунчер",
+          "ui.nick": "Никнейм",
+          "ui.ver": "Версия",
+          "ui.loader": "Загрузчик модов:",
+          "ui.perf": "Оптимизация: Sodium + Lithium + FerriteCore",
+          "ui.need_loader": "Моды требуют загрузчик Fabric / Forge / NeoForge / Quilt (выберите выше)",
+          "ui.my_mods": "Мои моды",
+          "ui.rp": "Ресурспаки",
+          "ui.play": "Играть",
+          "ui.ready": "Готов к запуску",
+          "ui.settings": "Настройки",
+          "ui.language": "Язык",
+          "ui.mem": "Выделение памяти:",
+          "ui.selected_mb": "Выбрано: {mb} МБ",
+          "ui.discord": "Сообщить об ошибке в Discord",
+          "ui.close": "Закрыть",
+          "ui.nick_warn": "Убраны недопустимые символы (только A-Z, a-z, 0-9, _)",
+          "ui.opened_dir": "Открыта папка: ",
+          "ui.stage_meta": "Метаданные версии...",
+          "ui.stage_loader": "Установка {loader}...",
+          "ui.stage_libs": "Библиотеки (SHA1)...",
+          "ui.stage_mods": "Моды (Modrinth)...",
+          "ui.stage_launch": "Запуск {ver} через @argfile...",
+          "ui.stage_done": "Игра запущена! (Окно скрывается до выхода)"
+        },
+        en: {
+          "nav.loaders": "Loaders",
+          "nav.instances": "Instances",
+          "nav.arch": "Architecture",
+          "nav.download": "Download",
+          "hero.eyebrow": "C++20 · Dear ImGui · OpenGL 3.3 Core · GPL-3.0",
+          "hero.h1a": "Native Minecraft launcher built for ",
+          "hero.h1b": "old hardware",
+          "hero.lead": "No Electron, no browser runtimes, no ads, and no telemetry. Prism-style isolated instances, 5 mod loaders (including Forge, NeoForge & Quilt), portable Adoptium Java 8–25 extracted via miniz, and just ~13 MB idle RAM.",
+          "hero.cta_dl": "Download / Build",
+          "hero.cta_src": "Browse /src",
+          "metric.ram": "Idle RAM",
+          "metric.loaders": "Loaders in main",
+          "metric.java": "Auto Adoptium + miniz",
+          "metric.versions": "All Mojang releases",
+          "loaders.title": "5 Mod Loaders Built Right In",
+          "loaders.sub": "In the current main branch (v1.0.4), CLauncher goes well beyond Vanilla and Fabric. Forge, NeoForge, and Quilt are integrated natively across the installer, instance manager, and JVM launcher.",
+          "ld.vanilla.desc": "Every official Mojang release, including both the classic 1.x line and the new year-based 26.x+ releases. 1-hour local manifest cache, SHA1 integrity checks, and automatic native library extraction.",
+          "ld.fabric.desc": "Live loader resolution from Fabric Meta installed inside an isolated staging folder. For 1.16.4+ and 26.x+, one checkbox pulls matched optimization mods via Modrinth: Fabric API, Sodium, Lithium, and FerriteCore.",
+          "ld.quilt.desc": "Direct profile and loader lookup from Quilt Meta v3 with no external tools. Automatic Maven library mapping and isolated instance mods mounting via -Dfabric.addMods.",
+          "ld.forge.desc": "Dual pipeline for two eras of Minecraft: Legacy (< 1.13, e.g. 1.7.10 & 1.12.2) uses Prism metadata with universal JAR patching and FMLTweaker injection; Modern (>= 1.13) runs the official Forge installer via ProcessRunner and JPMS (client-srg.jar).",
+          "ld.neoforge.desc": "Supports both legacy 1.20.1 (47.1.*) and modern neoforge-* builds. Parses JPMS JVM args (-p, --add-modules, --add-opens), strips @jar suffixes, and deduplicates library versions in classpath to avoid ResolutionException.",
+          "inst.title": "Isolated Instances & Global Shared Cache",
+          "inst.sub": "Prism Launcher-style profile isolation: each instance keeps its own .minecraft directory while heavy libraries, assets, and Java runtimes live in a shared global cache.",
+          "inst.p1.t": "True Per-Profile Isolation",
+          "inst.p1.d": "Every instance stores its own instance.json (version, loader, RAM, nickname, optional custom Java path) and isolated .minecraft/{mods, saves, resourcepacks, config}. 1.12.2 Forge and 26.2 Fabric never collide.",
+          "inst.p2.t": "Zero Duplication in shared/",
+          "inst.p2.d": "Assets, libraries, and version JARs are cached once in shared/. Creating another instance for an already downloaded Minecraft version takes near-zero extra disk space.",
+          "inst.p3.t": "Safe Trash-Bin Deletion",
+          "inst.p3.d": "Deleting an instance moves it to trash/<name>_YYYYMMDD_HHMMSS by default, with an optional permanent-delete checkbox. The last remaining instance and active launches are protected.",
+          "inst.p4.t": "One-Click Instance Folders",
+          "inst.p4.d": "My Mods and Resource Packs buttons open the exact directories of the currently selected instance directly via xdg-open (Linux) or ShellExecuteW (Windows).",
+          "arch.title": "Engineering Details Under the Hood",
+          "arch.sub": "Every subsystem is written in clean C++20 with a focus on tiny memory usage, portability, and safe execution on aging hardware.",
+          "arch.c1.t": "Portable Java 8–25 + miniz",
+          "arch.c1.d": "Automatically picks the required JRE (Java 8 for <1.17, Java 17 for 1.17–1.20.4, Java 21 for 1.20.5–1.21.x, Java 25 for 26.x+) from Eclipse Adoptium. Extracts archives natively via embedded miniz with path-traversal protection and java -version verification.",
+          "arch.c2.t": "Low-End Hardware JVM Tuning",
+          "arch.c2.d": "Java 17+ runs tuned G1GC with dynamic ParallelGCThreads = max(1, CPU / 2). Java 25+ automatically enables -XX:+UseCompactObjectHeaders to cut heap footprint; Java 8 uses ParallelGC.",
+          "arch.c3.t": "Parallel Downloader + SHA1",
+          "arch.c3.d": "Adaptive worker pool up to 16 threads (overridable via LAUNCHER_DL_THREADS), atomic .part writes, OpenSSL EVP SHA1 verification, live MB/s speed, ETA readout, and clean cancellation.",
+          "arch.c4.t": "Safe Shell-Free Process Execution",
+          "arch.c4.d": "Installers and Minecraft spawn directly via fork/execv, posix_spawn, or CreateProcessW with MSVCRT quoting and timeouts. Long classpaths pass through @argfile (with Windows 8.3 short-path fallback for non-ASCII folders).",
+          "arch.c5.t": "Security, Strict TLS & Offline UUID",
+          "arch.c5.d": "Automatic Log4Shell mitigation (-Dlog4j2.formatMsgNoLookups=true) for <1.18.1, strict TLS verification (Windows Schannel / cacert.pem), single-instance lock (flock / CreateMutexW), and deterministic MD5 v3 offline UUID.",
+          "arch.c6.t": "Tiny Binary & Adaptive ImGui UI",
+          "arch.c6.d": "Release builds compile with -Os, LTO, and --gc-sections. Adaptive Dear ImGui layout auto-fits window height while respecting manual resize, switches RU/EN live, hides while playing, and writes logs to clauncher.log & game.log.",
+          "dl.title": "Download or Build Latest main",
+          "dl.sub": "Free and open-source software under GNU GPL v3.0. Grab a prebuilt archive from GitHub Releases or compile the newest 1.0.4 codebase directly from source.",
+          "dl.notice.t": "Version note: Prebuilt Releases (v1.0.3) vs main branch (v1.0.4)",
+          "dl.notice.d": "The latest published GitHub Release (v1.0.3) already includes isolated instances, shared cache, Minecraft 26.x, Java 25, Vanilla, and Fabric. Forge (Legacy + Modern), NeoForge, Quilt, embedded miniz, ProcessRunner, and the updated adaptive UI are live on main (CMake v1.0.4, green CI) — build from source below until the v1.0.4 binaries are published.",
+          "dl.linux.badge": "v1.0.3 · Tested",
+          "dl.linux.l1": "CLauncher-Linux.zip (~7.0 MB) containing the self-contained CLauncher-x86_64.AppImage",
+          "dl.linux.l2": "Requires glibc 2.35+ and OpenGL 3.3 Core; no system Java needed",
+          "dl.linux.l3": "Full install & launch cycle verified on Linux Mint 22.3, Debian/RPM/Arch distros",
+          "dl.linux.btn": "Download Linux.zip (v1.0.3)",
+          "dl.all_releases": "All Releases",
+          "dl.win.badge": "v1.0.3 · Beta",
+          "dl.win.l1": "CLauncher-Windows-x64.zip (~8.2 MB): CLauncher.exe, GLFW/curl/OpenSSL DLLs, and cacert.pem",
+          "dl.win.l2": "Requires Windows 10/11 64-bit and OpenGL 3.3 Core; built via MSYS2 UCRT64",
+          "dl.win.l3": "Beta status: unsigned .exe — click More info → Run anyway on SmartScreen",
+          "dl.win.btn": "Download Windows-x64.zip (v1.0.3)",
+          "dl.discord": "Report bug on Discord",
+          "build.title": "Build latest main from source (v1.0.4 — all 5 loaders)",
+          "build.copy": "Copy",
+          "build.copied": "Copied!",
+          "build.note": "Dear ImGui is vendored in the repo (extern/imgui), and miniz is fetched automatically via CMake FetchContent during configure. CMakeLists.txt also includes the GCC 16 MinGW workaround (-fno-declone-ctor-dtor).",
+          "footer.disclaimer": "© 2026 chepupel123. Free software licensed under GNU GPL v3.0. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+          // Interactive ImGui L10n
+          "ui.title": "CLauncher",
+          "ui.nick": "Nickname",
+          "ui.ver": "Version",
+          "ui.loader": "Mod Loader:",
+          "ui.perf": "Performance mods: Sodium + Lithium + FerriteCore",
+          "ui.need_loader": "Mods require a mod loader (Fabric / Forge / NeoForge / Quilt)",
+          "ui.my_mods": "My Mods",
+          "ui.rp": "Resource Packs",
+          "ui.play": "Play",
+          "ui.ready": "Ready",
+          "ui.settings": "Settings",
+          "ui.language": "Language",
+          "ui.mem": "Memory allocation:",
+          "ui.selected_mb": "Selected: {mb} MB",
+          "ui.discord": "Report bug on Discord",
+          "ui.close": "Close",
+          "ui.nick_warn": "Invalid characters removed (A-Z, a-z, 0-9, _ only)",
+          "ui.opened_dir": "Opened folder: ",
+          "ui.stage_meta": "Version metadata...",
+          "ui.stage_loader": "Installing {loader}...",
+          "ui.stage_libs": "Libraries (SHA1)...",
+          "ui.stage_mods": "Mods (Modrinth)...",
+          "ui.stage_launch": "Launching {ver} via @argfile...",
+          "ui.stage_done": "Game launched! (Window hides until exit)"
+        }
+      };
+
+      let lang = "ru";
+      try {
+        const saved = localStorage.getItem("clauncher_site_lang");
+        if (saved === "en" || saved === "ru") lang = saved;
+      } catch (_) {}
+
+      function t(key) {
+        return (I18N[lang] && I18N[lang][key]) || key;
+      }
+
+      /* ================= VERSION / LOADER RULES (EXACT PORT OF src/launcher.cpp & JavaManager.cpp) ================= */
+      function parseVer(v) {
+        const parts = v.split(".").map(function (n) { return parseInt(n, 10) || 0; });
+        return { major: parts[0] || 0, minor: parts[1] || 0, patch: parts[2] || 0 };
+      }
+
+      function supportsFabric(v) {
+        if (v.startsWith("26.")) return true;
+        const p = parseVer(v);
+        return p.major === 1 && p.minor >= 14;
+      }
+
+      function supportsForge(v) {
+        return v.startsWith("1.") || v.startsWith("26.");
+      }
+
+      function supportsQuilt(v) {
+        if (v.startsWith("26.")) return true;
+        const p = parseVer(v);
+        if (p.major !== 1) return false;
+        if (p.minor > 14) return true;
+        return p.minor === 14 && p.patch >= 4;
+      }
+
+      function supportsNeoForge(v) {
+        return v.startsWith("1.20.") || v === "1.21" || v.startsWith("1.21.") || v.startsWith("26.");
+      }
+
+      function supportsPerfMods(v) {
+        if (v.startsWith("26.")) return true;
+        const p = parseVer(v);
+        if (p.major !== 1) return p.major > 1;
+        if (p.minor !== 16) return p.minor > 16;
+        return p.patch >= 4;
+      }
+
+      function requiredJava(v) {
+        const p = parseVer(v);
+        if (p.major >= 26) return 25;
+        if (p.major === 1) {
+          if (p.minor < 17) return 8;
+          if (p.minor < 20) return 17;
+          if (p.minor === 20) return p.patch >= 5 ? 21 : 17;
+          return 21;
+        }
+        return 21;
+      }
+
+      function isVersionLess(v, maj, min, pat) {
+        const p = parseVer(v);
+        if (p.major !== maj) return p.major < maj;
+        if (p.minor !== min) return p.minor < min;
+        return p.patch < pat;
+      }
+
+      /* ================= INTERACTIVE LAUNCHER STATE ================= */
+      let instances = [
+        { name: "Survival-26.2", mc: "26.2", loader: "Fabric", ram: 2048, nick: "Steve", perf: true },
+        { name: "NeoForge-1.21", mc: "1.21.4", loader: "NeoForge", ram: 3072, nick: "Steve", perf: false },
+        { name: "Classic-1.12.2", mc: "1.12.2", loader: "Forge", ram: 2048, nick: "Steve", perf: false },
+        { name: "Quilt-1.20.1", mc: "1.20.1", loader: "Quilt", ram: 2048, nick: "Steve", perf: false }
+      ];
+      let selectedIdx = 0;
+      let isWorking = false;
+      let playTimers = [];
+
+      const elInst = document.getElementById("ui-instance");
+      const elNick = document.getElementById("ui-nick");
+      const elNickWarn = document.getElementById("ui-nick-warn");
+      const elVer = document.getElementById("ui-version");
+      const elLoader = document.getElementById("ui-loader");
+      const elLang = document.getElementById("m-set-lang");
+      const elPerfRow = document.getElementById("ui-perf-row");
+      const elPerfCheck = document.getElementById("ui-perf-check");
+      const elVanillaHint = document.getElementById("ui-vanilla-hint");
+      const elFolderBtns = document.getElementById("ui-folder-btns");
+      const elBtnMyMods = document.getElementById("btn-my-mods");
+      const elBtnRp = document.getElementById("btn-rp");
+      const elBtnDel = document.getElementById("btn-inst-del");
+      const elStatusText = document.getElementById("ui-status-text");
+      const elStatusSpeed = document.getElementById("ui-status-speed");
+      const elProgWrap = document.getElementById("ui-progress-wrap");
+      const elProgFill = document.getElementById("ui-progress-fill");
+      const elProgPct = document.getElementById("ui-progress-pct");
+      const elBtnPlay = document.getElementById("btn-play");
+
+      /* Authentic Dear ImGui BeginCombo() widget (replaces native <select>) */
+      const allImGuiCombos = [];
+      function closeAllCombos(except) {
+        let closedAny = false;
+        allImGuiCombos.forEach(function (c) {
+          if (c !== except && c.isOpen()) {
+            c.close();
+            closedAny = true;
+          }
+        });
+        return closedAny;
+      }
+
+      function createImGuiCombo(rootEl, onChange) {
+        const trigger = rootEl.querySelector(".imgui-combo-trigger");
+        const valueSpan = rootEl.querySelector(".imgui-combo-value");
+        const menu = rootEl.querySelector(".imgui-combo-menu");
+        let items = [];
+        let currentValue = "";
+        let focusIdx = -1;
+
+        function isOpen() {
+          return rootEl.classList.contains("open");
+        }
+
+        function setOpen(flag) {
+          if (flag && trigger.disabled) return;
+          if (flag) {
+            closeAllCombos(api);
+            rootEl.classList.add("open");
+            trigger.setAttribute("aria-expanded", "true");
+            focusIdx = items.findIndex(function (it) { return it.value === currentValue; });
+            updateFocusedItem();
+            const selLi = menu.querySelector(".imgui-combo-item.selected");
+            if (selLi && selLi.scrollIntoView) selLi.scrollIntoView({ block: "nearest" });
+          } else {
+            rootEl.classList.remove("open");
+            trigger.setAttribute("aria-expanded", "false");
+            focusIdx = -1;
+            updateFocusedItem();
+          }
+        }
+
+        function updateFocusedItem() {
+          const lis = menu.querySelectorAll(".imgui-combo-item");
+          lis.forEach(function (li, idx) {
+            li.classList.toggle("focused", idx === focusIdx);
+          });
+        }
+
+        function renderMenu() {
+          menu.innerHTML = "";
+          items.forEach(function (it, idx) {
+            const li = document.createElement("li");
+            li.className = "imgui-combo-item" + (it.value === currentValue ? " selected" : "");
+            li.setAttribute("role", "option");
+            li.setAttribute("aria-selected", it.value === currentValue ? "true" : "false");
+            li.textContent = it.label;
+            li.addEventListener("click", function (e) {
+              e.stopPropagation();
+              const changed = it.value !== currentValue;
+              api.setValue(it.value);
+              setOpen(false);
+              if (changed && onChange) onChange(it.value);
+            });
+            li.addEventListener("mouseenter", function () {
+              focusIdx = idx;
+              updateFocusedItem();
+            });
+            menu.appendChild(li);
+          });
+        }
+
+        trigger.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setOpen(!isOpen());
+        });
+
+        trigger.addEventListener("keydown", function (e) {
+          if (trigger.disabled) return;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!isOpen()) {
+              setOpen(true);
+            } else if (items.length) {
+              const dir = e.key === "ArrowDown" ? 1 : -1;
+              focusIdx = (focusIdx + dir + items.length) % items.length;
+              updateFocusedItem();
+              const lis = menu.querySelectorAll(".imgui-combo-item");
+              if (lis[focusIdx] && lis[focusIdx].scrollIntoView) {
+                lis[focusIdx].scrollIntoView({ block: "nearest" });
+              }
+            }
+          } else if (e.key === "Enter" || e.key === " ") {
+            if (isOpen() && focusIdx >= 0 && items[focusIdx]) {
+              e.preventDefault();
+              const chosen = items[focusIdx].value;
+              const changed = chosen !== currentValue;
+              api.setValue(chosen);
+              setOpen(false);
+              if (changed && onChange) onChange(chosen);
+            }
+          }
+        });
+
+        const api = {
+          isOpen: isOpen,
+          close: function () { setOpen(false); },
+          setDisabled: function (disabled) {
+            trigger.disabled = !!disabled;
+            if (disabled) setOpen(false);
+          },
+          setOptions: function (nextItems, selectedVal) {
+            items = nextItems.map(function (it) {
+              return typeof it === "string" ? { value: it, label: it } : it;
+            });
+            if (selectedVal !== undefined) currentValue = String(selectedVal);
+            const match = items.find(function (it) { return it.value === currentValue; }) || items[0];
+            if (match) {
+              currentValue = match.value;
+              valueSpan.textContent = match.label;
+            }
+            renderMenu();
+          },
+          setValue: function (val) {
+            const strVal = String(val);
+            const match = items.find(function (it) { return it.value === strVal; });
+            if (match) {
+              currentValue = match.value;
+              valueSpan.textContent = match.label;
+              const lis = menu.querySelectorAll(".imgui-combo-item");
+              lis.forEach(function (li, idx) {
+                const sel = items[idx] && items[idx].value === currentValue;
+                li.classList.toggle("selected", sel);
+                li.setAttribute("aria-selected", sel ? "true" : "false");
+              });
+            }
+          },
+          getValue: function () { return currentValue; }
+        };
+
+        allImGuiCombos.push(api);
+        return api;
+      }
+
+      document.addEventListener("click", function () {
+        closeAllCombos(null);
+      });
+
+      const MC_VERSIONS = ["26.2", "26.1", "1.21.4", "1.20.1", "1.16.5", "1.12.2", "1.7.10"];
+
+      const comboInst = createImGuiCombo(elInst, function (val) {
+        selectedIdx = parseInt(val, 10) || 0;
+        renderLauncherUI();
+      });
+
+      const comboVer = createImGuiCombo(elVer, function (val) {
+        curInst().mc = val;
+        renderLauncherUI();
+      });
+      comboVer.setOptions(MC_VERSIONS, "26.2");
+
+      const comboLoader = createImGuiCombo(elLoader, function (val) {
+        curInst().loader = val;
+        renderLauncherUI();
+      });
+
+      const comboLang = createImGuiCombo(elLang, function (val) {
+        applyLang(val);
+      });
+      comboLang.setOptions([
+        { value: "en", label: "English" },
+        { value: "ru", label: "Русский" }
+      ], lang);
+
+      function curInst() {
+        return instances[selectedIdx] || instances[0];
+      }
+
+      function renderInstancesSelect() {
+        const opts = instances.map(function (inst, idx) {
+          return { value: String(idx), label: inst.name };
+        });
+        comboInst.setOptions(opts, String(selectedIdx));
+        elBtnDel.disabled = instances.length <= 1 || isWorking;
+      }
+
+      function renderLoadersSelect() {
+        const inst = curInst();
+        const v = inst.mc;
+        const allowed = ["Vanilla"];
+        if (supportsFabric(v)) allowed.push("Fabric");
+        if (supportsForge(v)) allowed.push("Forge");
+        if (supportsQuilt(v)) allowed.push("Quilt");
+        if (supportsNeoForge(v)) allowed.push("NeoForge");
+
+        if (allowed.indexOf(inst.loader) === -1) {
+          inst.loader = "Vanilla";
+        }
+
+        comboLoader.setOptions(allowed, inst.loader);
+      }
+
+      function syncRamRadios() {
+        const ram = curInst().ram;
+        document.querySelectorAll('input[name="ui_ram"]').forEach(function (r) {
+          r.checked = parseInt(r.value, 10) === ram;
+        });
+        document.getElementById("m-set-ram-selected").textContent =
+          t("ui.selected_mb").replace("{mb}", String(ram));
+      }
+
+      function updateReadout() {
+        const inst = curInst();
+        const jv = requiredJava(inst.mc);
+        const log4j = isVersionLess(inst.mc, 1, 18, 1);
+
+        document.getElementById("ro-java").innerHTML =
+          '<span class="ok">Adoptium JRE ' + jv + '</span> (portable, extracted via <span class="acc">miniz</span>)';
+
+        let jvmStr = "-Xmx" + inst.ram + "M ";
+        if (jv >= 17) {
+          jvmStr += "<span class='acc'>-XX:+UseG1GC</span> -XX:ParallelGCThreads=cores/2";
+          if (jv >= 25) jvmStr += " <span class='ok'>-XX:+UseCompactObjectHeaders</span>";
+        } else {
+          jvmStr += "<span class='acc'>-XX:+UseParallelGC</span> -XX:MaxGCPauseMillis=50";
+        }
+        if (log4j) {
+          jvmStr += " <span class='warn'>-Dlog4j2.formatMsgNoLookups=true</span>";
+        }
+        document.getElementById("ro-jvm").innerHTML = jvmStr;
+
+        let pipe = "";
+        if (inst.loader === "Vanilla") {
+          pipe = "Mojang manifest v2 → SHA1 verify → @argfile";
+        } else if (inst.loader === "Fabric") {
+          pipe = "Fabric Meta → .fabric-staging" + (inst.perf && supportsPerfMods(inst.mc) ? " → <span class='ok'>Modrinth (Sodium/Lithium/FerriteCore)</span>" : "");
+        } else if (inst.loader === "Forge") {
+          pipe = isVersionLess(inst.mc, 1, 13, 0)
+            ? "<span class='warn'>Legacy Forge</span> → Prism Meta + universal patch + FMLTweaker"
+            : "<span class='acc'>Modern Forge</span> → ProcessRunner installer + JPMS (client-srg.jar)";
+        } else if (inst.loader === "NeoForge") {
+          pipe = "maven.neoforged.net → ProcessRunner + <span class='ok'>JPMS classpath dedup</span>";
+        } else if (inst.loader === "Quilt") {
+          pipe = "meta.quiltmc.org/v3 → Maven libs + <span class='acc'>-Dfabric.addMods</span>";
+        }
+        document.getElementById("ro-pipe").innerHTML = pipe;
+
+        const safeName = inst.name.replace(/</g, "&lt;");
+        document.getElementById("ro-dir").innerHTML =
+          '~/.clauncher/instances/<span class="ok">' + safeName + '</span>/.minecraft/';
+      }
+
+      function renderLauncherUI() {
+        const inst = curInst();
+        renderInstancesSelect();
+        elNick.value = inst.nick;
+        comboVer.setValue(inst.mc);
+        renderLoadersSelect();
+
+        const showPerf = inst.loader === "Fabric" && supportsPerfMods(inst.mc);
+        elPerfRow.style.display = showPerf ? "flex" : "none";
+        elPerfCheck.checked = inst.perf;
+
+        const hasModsBtn = inst.loader !== "Vanilla";
+        elBtnMyMods.style.display = hasModsBtn ? "block" : "none";
+        elFolderBtns.classList.toggle("single", !hasModsBtn);
+        elVanillaHint.style.display = !hasModsBtn && supportsFabric(inst.mc) ? "block" : "none";
+
+        syncRamRadios();
+        updateReadout();
+      }
+
+      elNick.addEventListener("input", function () {
+        const raw = elNick.value;
+        const clean = raw.replace(/[^A-Za-z0-9_]/g, "");
+        if (clean !== raw) {
+          elNick.value = clean;
+          elNickWarn.textContent = t("ui.nick_warn");
+          elNickWarn.classList.add("show");
+        } else {
+          elNickWarn.classList.remove("show");
+        }
+        curInst().nick = clean || "Steve";
+      });
+
+      elPerfCheck.addEventListener("change", function () {
+        curInst().perf = elPerfCheck.checked;
+        updateReadout();
+      });
+
+      elBtnMyMods.addEventListener("click", function () {
+        if (isWorking) return;
+        elStatusSpeed.textContent = "";
+        elStatusText.textContent = t("ui.opened_dir") + "instances/" + curInst().name + "/.minecraft/mods";
+      });
+
+      elBtnRp.addEventListener("click", function () {
+        if (isWorking) return;
+        elStatusSpeed.textContent = "";
+        elStatusText.textContent = t("ui.opened_dir") + "instances/" + curInst().name + "/.minecraft/resourcepacks";
+      });
+
+      /* Settings Modal */
+      const modalSettings = document.getElementById("modal-settings");
+      document.getElementById("btn-open-settings").addEventListener("click", function () {
+        closeAllCombos(null);
+        syncRamRadios();
+        comboLang.setValue(lang);
+        modalSettings.classList.add("open");
+      });
+      document.getElementById("m-set-close").addEventListener("click", function () {
+        closeAllCombos(null);
+        modalSettings.classList.remove("open");
+      });
+      document.querySelectorAll('input[name="ui_ram"]').forEach(function (r) {
+        r.addEventListener("change", function () {
+          curInst().ram = parseInt(r.value, 10);
+          syncRamRadios();
+          updateReadout();
+        });
+      });
+
+      /* Create Instance Modal */
+      const modalCreate = document.getElementById("modal-create");
+      const mCreateInput = document.getElementById("m-create-input");
+      const mCreateErr = document.getElementById("m-create-err");
+      const mCreateOk = document.getElementById("m-create-ok");
+
+      function validateCreateName() {
+        const val = mCreateInput.value;
+        const bad = /[\\/:*?"<>|]/.test(val) || val === "." || val === "..";
+        const exists = instances.some(function (i) { return i.name === val; });
+        if (!val) {
+          mCreateErr.textContent = "Name cannot be empty";
+          mCreateOk.disabled = true;
+        } else if (bad) {
+          mCreateErr.textContent = 'Invalid characters (\\ / : * ? " < > |)';
+          mCreateOk.disabled = true;
+        } else if (exists) {
+          mCreateErr.textContent = "Instance with this name already exists";
+          mCreateOk.disabled = true;
+        } else {
+          mCreateErr.textContent = "";
+          mCreateOk.disabled = false;
+        }
+      }
+
+      document.getElementById("btn-inst-add").addEventListener("click", function () {
+        closeAllCombos(null);
+        mCreateInput.value = "Modpack-" + (instances.length + 1);
+        validateCreateName();
+        modalCreate.classList.add("open");
+        mCreateInput.focus();
+      });
+      mCreateInput.addEventListener("input", validateCreateName);
+      document.getElementById("m-create-cancel").addEventListener("click", function () {
+        modalCreate.classList.remove("open");
+      });
+      mCreateOk.addEventListener("click", function () {
+        const name = mCreateInput.value.trim();
+        if (!name) return;
+        const base = curInst();
+        instances.push({
+          name: name,
+          mc: base.mc,
+          loader: base.loader,
+          ram: base.ram,
+          nick: base.nick,
+          perf: base.perf
+        });
+        selectedIdx = instances.length - 1;
+        modalCreate.classList.remove("open");
+        renderLauncherUI();
+      });
+
+      /* Delete Instance Modal */
+      const modalDelete = document.getElementById("modal-delete");
+      const mDelPerm = document.getElementById("m-del-perm");
+      const mDelNote = document.getElementById("m-del-note");
+
+      document.getElementById("btn-inst-del").addEventListener("click", function () {
+        if (instances.length <= 1 || isWorking) return;
+        closeAllCombos(null);
+        document.getElementById("m-del-prompt").textContent =
+          "Are you sure you want to delete instance '" + curInst().name + "'?";
+        mDelPerm.checked = false;
+        mDelNote.className = "modal-note-safe";
+        mDelNote.textContent = "Instance will be moved to ~/.clauncher/trash/";
+        modalDelete.classList.add("open");
+      });
+
+      mDelPerm.addEventListener("change", function () {
+        if (mDelPerm.checked) {
+          mDelNote.className = "modal-note-danger";
+          mDelNote.textContent = "WARNING: All mods and saves will be permanently deleted!";
+        } else {
+          mDelNote.className = "modal-note-safe";
+          mDelNote.textContent = "Instance will be moved to ~/.clauncher/trash/";
+        }
+      });
+
+      document.getElementById("m-del-cancel").addEventListener("click", function () {
+        modalDelete.classList.remove("open");
+      });
+
+      document.getElementById("m-del-ok").addEventListener("click", function () {
+        if (instances.length <= 1) return;
+        const removed = instances.splice(selectedIdx, 1)[0];
+        selectedIdx = Math.max(0, selectedIdx - 1);
+        modalDelete.classList.remove("open");
+        renderLauncherUI();
+        elStatusSpeed.textContent = "";
+        elStatusText.textContent = mDelPerm.checked
+          ? "Deleted: " + removed.name
+          : "Moved to ~/.clauncher/trash/" + removed.name + "_20261129";
+      });
+
+      /* Close modals on backdrop click or Escape */
+      [modalSettings, modalCreate, modalDelete].forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) {
+            closeAllCombos(null);
+            backdrop.classList.remove("open");
+          }
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          if (closeAllCombos(null)) return;
+          modalSettings.classList.remove("open");
+          modalCreate.classList.remove("open");
+          modalDelete.classList.remove("open");
+        }
+      });
+
+      /* Play pipeline simulation */
+      elBtnPlay.addEventListener("click", function () {
+        if (isWorking) return;
+        isWorking = true;
+        closeAllCombos(null);
+        comboInst.setDisabled(true);
+        comboVer.setDisabled(true);
+        comboLoader.setDisabled(true);
+        elBtnPlay.style.display = "none";
+        elProgWrap.classList.add("active");
+        elBtnDel.disabled = true;
+
+        const inst = curInst();
+        const steps = [
+          { pct: 12, text: t("ui.stage_meta"), speed: "checking..." },
+          { pct: 42, text: inst.loader === "Vanilla" ? t("ui.stage_libs") : t("ui.stage_loader").replace("{loader}", inst.loader), speed: "(14.82 MB/s) — 0:04" },
+          { pct: 74, text: (inst.loader === "Fabric" && inst.perf && supportsPerfMods(inst.mc)) ? t("ui.stage_mods") : t("ui.stage_libs"), speed: "(18.40 MB/s) — 0:01" },
+          { pct: 96, text: t("ui.stage_launch").replace("{ver}", inst.mc), speed: "JRE " + requiredJava(inst.mc) },
+          { pct: 100, text: t("ui.stage_done"), speed: "" }
+        ];
+
+        playTimers.forEach(clearTimeout);
+        playTimers = [];
+
+        steps.forEach(function (st, idx) {
+          const timer = setTimeout(function () {
+            elStatusText.textContent = st.text;
+            elStatusSpeed.textContent = st.speed;
+            elProgFill.style.width = st.pct + "%";
+            elProgPct.textContent = st.pct + "%";
+            if (idx === steps.length - 1) {
+              const endTimer = setTimeout(function () {
+                isWorking = false;
+                comboInst.setDisabled(false);
+                comboVer.setDisabled(false);
+                comboLoader.setDisabled(false);
+                elProgWrap.classList.remove("active");
+                elProgFill.style.width = "0%";
+                elBtnPlay.style.display = "block";
+                elBtnDel.disabled = instances.length <= 1;
+              }, 1500);
+              playTimers.push(endTimer);
+            }
+          }, idx * 550);
+          playTimers.push(timer);
+        });
+      });
+
+      /* ================= FILESYSTEM TREE (LINUX / WINDOWS) ================= */
+      let fsOs = "linux";
+      function renderFsTree() {
+        const root = fsOs === "linux" ? "~/.clauncher/" : "%APPDATA%\\CLauncher\\";
+        document.getElementById("fs-root-label").textContent = root;
+        const comments = lang === "ru"
+          ? {
+              shared: "# общий кэш всех инстансов (без дублей)",
+              assets: "# звуки, текстуры и индексы Mojang",
+              libs: "# общие Maven-библиотеки (JPMS dedup)",
+              vers: "# vanilla / fabric / forge / neoforge / quilt",
+              inst: "# изолированные профили (Prism-style)",
+              json: "# версия, загрузчик, ОЗУ, ник, java_path",
+              mc: "# свой --gameDir каждого инстанса",
+              rt: "# портативные Adoptium JRE (miniz)",
+              trash: "# безопасное удаление с timestamp",
+              logs: "# логи лаунчера и вывода Minecraft"
+            }
+          : {
+              shared: "# global shared cache (zero duplication)",
+              assets: "# Mojang asset indexes & hashed objects",
+              libs: "# shared Maven libraries (JPMS dedup)",
+              vers: "# vanilla / fabric / forge / neoforge / quilt",
+              inst: "# isolated profiles (Prism-style)",
+              json: "# version, loader, RAM, nick, java_path",
+              mc: "# dedicated --gameDir per instance",
+              rt: "# portable Adoptium JREs (miniz)",
+              trash: "# timestamped safe deletion bin",
+              logs: "# launcher & Minecraft output logs"
+            };
+
+        const sep = fsOs === "linux" ? "/" : "\\";
+        document.getElementById("fs-tree-content").innerHTML =
+          '<span class="dir">' + root + '</span>\n' +
+          '├── <span class="c-shared">shared' + sep + '</span>                  <span class="cm">' + comments.shared + '</span>\n' +
+          '│   ├── assets' + sep + '              <span class="cm">' + comments.assets + '</span>\n' +
+          '│   ├── libraries' + sep + '           <span class="cm">' + comments.libs + '</span>\n' +
+          '│   └── versions' + sep + '            <span class="cm">' + comments.vers + '</span>\n' +
+          '├── <span class="c-iso">instances' + sep + '</span>               <span class="cm">' + comments.inst + '</span>\n' +
+          '│   └── Survival-26.2' + sep + '\n' +
+          '│       ├── <span class="file">instance.json</span>     <span class="cm">' + comments.json + '</span>\n' +
+          '│       └── .minecraft' + sep + '      <span class="cm">' + comments.mc + '</span>\n' +
+          '│           ├── mods' + sep + '\n' +
+          '│           ├── saves' + sep + '\n' +
+          '│           ├── resourcepacks' + sep + '\n' +
+          '│           └── config' + sep + '\n' +
+          '├── <span class="dir">runtime' + sep + '</span>                 <span class="cm">' + comments.rt + '</span>\n' +
+          '│   └── java8 · java17 · java21 · java25\n' +
+          '├── <span class="c-trash">trash' + sep + '</span>                   <span class="cm">' + comments.trash + '</span>\n' +
+          '│   └── OldPack_20261126_194210' + sep + '\n' +
+          '├── <span class="file">launcher_settings.json</span>\n' +
+          '└── <span class="file">clauncher.log</span> · <span class="file">game.log</span>  <span class="cm">' + comments.logs + '</span>';
+      }
+
+      document.querySelectorAll("[data-fs-os]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          fsOs = btn.getAttribute("data-fs-os");
+          document.querySelectorAll("[data-fs-os]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderFsTree();
+        });
+      });
+
+      /* ================= BUILD FROM SOURCE COMMANDS ================= */
+      const BUILD_CMDS = {
+        debian:
+`sudo apt-get update
+sudo apt-get install -y build-essential cmake git pkg-config unzip \\
+  libglfw3-dev libgl1-mesa-dev libcurl4-openssl-dev libssl-dev \\
+  nlohmann-json3-dev libx11-dev libxrandr-dev libxinerama-dev \\
+  libxcursor-dev fonts-dejavu-core
+
+git clone https://github.com/chepupel123/CLauncher.git
+cd CLauncher
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+./build/CLauncher`,
+        fedora:
+`sudo dnf install -y gcc-c++ cmake git pkg-config unzip \\
+  glfw-devel mesa-libGL-devel libcurl-devel openssl-devel \\
+  nlohmann-json-devel libX11-devel libXrandr-devel \\
+  libXinerama-devel libXcursor-devel dejavu-sans-fonts
+
+git clone https://github.com/chepupel123/CLauncher.git
+cd CLauncher
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+./build/CLauncher`,
+        arch:
+`sudo pacman -S --needed base-devel cmake git pkg-config unzip \\
+  glfw mesa curl openssl nlohmann-json libx11 libxrandr \\
+  libxinerama libxcursor ttf-dejavu
+
+git clone https://github.com/chepupel123/CLauncher.git
+cd CLauncher
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+./build/CLauncher`,
+        windows:
+`# Open MSYS2 UCRT64 shell (not MINGW64!)
+pacman -Syu
+pacman -S --needed git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake \\
+  mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-curl \\
+  mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-glfw \\
+  mingw-w64-ucrt-x86_64-nlohmann-json mingw-w64-ucrt-x86_64-ca-certificates
+
+git clone https://github.com/chepupel123/CLauncher.git
+cd CLauncher
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build`
+      };
+
+      let curBuildTab = "debian";
+      const elBuildCode = document.getElementById("build-code-block");
+      const elCopyBtn = document.getElementById("btn-copy-build");
+
+      function renderBuildTab() {
+        elBuildCode.textContent = BUILD_CMDS[curBuildTab];
+      }
+
+      document.querySelectorAll("[data-build-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          curBuildTab = btn.getAttribute("data-build-tab");
+          document.querySelectorAll("[data-build-tab]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderBuildTab();
+        });
+      });
+
+      elCopyBtn.addEventListener("click", function () {
+        const text = BUILD_CMDS[curBuildTab];
+        const done = function () {
+          elCopyBtn.textContent = t("build.copied");
+          setTimeout(function () { elCopyBtn.textContent = t("build.copy"); }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+
+      /* ================= LANGUAGE APPLY ================= */
+      function applyLang(nextLang) {
+        lang = nextLang === "en" ? "en" : "ru";
+        document.documentElement.lang = lang;
+        try { localStorage.setItem("clauncher_site_lang", lang); } catch (_) {}
+
+        document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-set-lang") === lang);
+        });
+
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          const key = el.getAttribute("data-i18n");
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+
+        // Update ImGui preview labels
+        document.getElementById("ui-brand-title").textContent = t("ui.title");
+        document.getElementById("ui-lbl-nick").textContent = t("ui.nick");
+        document.getElementById("ui-lbl-ver").textContent = t("ui.ver");
+        document.getElementById("ui-lbl-loader").textContent = t("ui.loader");
+        document.getElementById("ui-perf-text").textContent = t("ui.perf");
+        document.getElementById("ui-vanilla-hint").textContent = t("ui.need_loader");
+        document.getElementById("btn-my-mods").textContent = t("ui.my_mods");
+        document.getElementById("btn-rp").textContent = t("ui.rp");
+        document.getElementById("btn-play").textContent = t("ui.play");
+        if (!isWorking) elStatusText.textContent = t("ui.ready");
+
+        document.getElementById("m-set-title").textContent = t("ui.settings");
+        document.getElementById("m-set-lang-lbl").textContent = t("ui.language");
+        comboLang.setValue(lang);
+        document.getElementById("m-set-ram-lbl").textContent = t("ui.mem");
+        document.getElementById("m-set-discord").textContent = t("ui.discord");
+        document.getElementById("m-set-close").textContent = t("ui.close");
+        if (elNickWarn.classList.contains("show")) {
+          elNickWarn.textContent = t("ui.nick_warn");
+        }
+        elCopyBtn.textContent = t("build.copy");
+
+        syncRamRadios();
+        renderFsTree();
+      }
+
+      document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyLang(btn.getAttribute("data-set-lang"));
+        });
+      });
+
+      /* Init */
+      renderBuildTab();
+      renderLauncherUI();
+      applyLang(lang);
+    })();
+  </script>
+</body>
+</html>
